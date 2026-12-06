@@ -21,8 +21,8 @@ class Hud {
     var stickR = 60f
     val pauseRect = RectF()
 
-    val titleBtns = arrayOf(Btn(B_DIFF), Btn(B_STEER), Btn(B_SOUND))
-    val pauseBtns = arrayOf(Btn(B_RESUME), Btn(B_RESTART), Btn(B_DIFF), Btn(B_STEER), Btn(B_SOUND), Btn(B_MENU))
+    val titleBtns = arrayOf(Btn(B_DIFF), Btn(B_SOUND))
+    val pauseBtns = arrayOf(Btn(B_RESUME), Btn(B_RESTART), Btn(B_DIFF), Btn(B_SOUND), Btn(B_MENU))
     val deadBtns = arrayOf(Btn(B_AGAIN), Btn(B_MENU))
     /** Top-left "back to the game picker" button on the title screen. */
     val gamesBtn = Btn(B_GAMES)
@@ -52,12 +52,12 @@ class Hud {
         val ps = 48f * dp
         pauseRect.set(w - insetR - 20f * dp - ps, 18f * dp, w - insetR - 20f * dp, 18f * dp + ps)
 
-        // Title: bottom row of three buttons
+        // Title: bottom row of buttons
         val tw = 230f * dp
         val th = 46f * dp
         val gap = 18f * dp
         val ty = h - 30f * dp - th
-        val rowW = 3 * 210f * dp + 2 * gap
+        val rowW = titleBtns.size * 210f * dp + (titleBtns.size - 1) * gap
         var tx = w / 2 - rowW / 2
         for (b in titleBtns) {
             b.r.set(tx, ty, tx + 210f * dp, ty + th)
@@ -104,7 +104,6 @@ class Hud {
 
     companion object {
         const val B_SOUND = 1
-        const val B_STEER = 2
         const val B_RESUME = 3
         const val B_RESTART = 4
         const val B_MENU = 5

@@ -63,9 +63,6 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
     var difficulty = loadDifficulty()
         private set
     val diff: Difficulty get() = Difficulty.LEVELS[difficulty]
-    /** 0 = follow finger, 1 = floating joystick. */
-    var steerMode = prefs.getInt("steer", 0)
-        private set
 
     // Touch state
     private var steerId = -1
@@ -245,23 +242,15 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         if (!steerActive) return
         val p = player ?: return
         if (!p.alive) return
-        if (steerMode == 0) {
-            val sc = screenH / viewH
-            val hx = (p.x - camX) * sc + screenW / 2f
-            val hy = (p.y - camY) * sc + screenH / 2f
-            val dx = stickX - hx
-            val dy = stickY - hy
-            if (dx * dx + dy * dy > (12f * dp) * (12f * dp)) p.targetAngle = atan2(dy, dx)
-        } else {
-            val dx = stickX - stickOX
-            val dy = stickY - stickOY
-            val len = sqrt(dx * dx + dy * dy)
-            if (len > 10f * dp) p.targetAngle = atan2(dy, dx)
-            val maxR = hud.stickR
-            if (len > maxR) {
-                stickOX = stickX - dx / len * maxR
-                stickOY = stickY - dy / len * maxR
-            }
+        // Floating joystick: where the thumb lands is the centre, drag direction is the heading.
+        val dx = stickX - stickOX
+        val dy = stickY - stickOY
+        val len = sqrt(dx * dx + dy * dy)
+        if (len > 10f * dp) p.targetAngle = atan2(dy, dx)
+        val maxR = hud.stickR
+        if (len > maxR) {
+            stickOX = stickX - dx / len * maxR
+            stickOY = stickY - dy / len * maxR
         }
     }
 
@@ -282,7 +271,6 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
                 }
                 when (hud.hit(hud.titleBtns, x, y)) {
                     Hud.B_SOUND -> toggleSound()
-                    Hud.B_STEER -> toggleSteer()
                     Hud.B_DIFF -> cycleDifficulty()
                     else -> {
                         audio.play(Sfx.CLICK)
@@ -295,7 +283,6 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
                     Hud.B_RESUME -> resume()
                     Hud.B_RESTART -> { audio.play(Sfx.CLICK); startGame() }
                     Hud.B_SOUND -> toggleSound()
-                    Hud.B_STEER -> toggleSteer()
                     Hud.B_DIFF -> cycleDifficulty()
                     Hud.B_MENU -> { audio.play(Sfx.CLICK); toTitle() }
                 }
@@ -319,13 +306,6 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         updateLabels()
     }
 
-    private fun toggleSteer() {
-        steerMode = 1 - steerMode
-        prefs.edit().putInt("steer", steerMode).apply()
-        audio.play(Sfx.CLICK)
-        updateLabels()
-    }
-
     /** "difficulty" (old) indexed Easy/Normal/Hard; "difficulty_v2" adds Very easy at index 0. */
     private fun loadDifficulty(): Int {
         val v = if (prefs.contains("difficulty_v2")) prefs.getInt("difficulty_v2", Difficulty.NORMAL)
@@ -344,7 +324,6 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
     private fun updateLabels() {
         hud.setLabel(Hud.B_DIFF, "Difficulty: " + diff.label)
         hud.setLabel(Hud.B_SOUND, if (soundOn) "Sound: on" else "Sound: off")
-        hud.setLabel(Hud.B_STEER, if (steerMode == 0) "Steering: finger" else "Steering: joystick")
     }
 
     // ---------------------------------------------------------------- update

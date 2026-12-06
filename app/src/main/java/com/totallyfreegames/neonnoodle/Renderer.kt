@@ -441,7 +441,7 @@ class Renderer(private val density: Float) {
             tmp.set(pr.centerX() + bw, pr.centerY() - bh / 2, pr.centerX() + bw * 2f, pr.centerY() + bh / 2)
             c.drawRect(tmp, btnText)
 
-            if (g.steerMode == 1 && g.steerActive) {
+            if (g.steerActive) {
                 c.drawCircle(g.stickOX, g.stickOY, hud.stickR, stickPaint)
                 c.drawCircle(g.stickX, g.stickY, 22f * d, knobPaint)
             }

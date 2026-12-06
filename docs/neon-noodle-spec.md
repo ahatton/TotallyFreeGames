@@ -25,9 +25,8 @@ Deliverable: an installable **APK** (debug-signed is fine) built from this repo.
 
 ## 3. Controls (two-handed, landscape)
 
-- **Steering — follow your finger:** touching/dragging anywhere on the screen *except* the boost button area sets the target direction = vector from screen centre (where the player's head is, since the camera follows it) to the finger. The head turns toward that direction at a limited turn rate (smooth curves, no instant reversal). When no finger is down, keep the current heading.
+- **Steering — floating joystick (the only mode):** touching anywhere on the screen *except* the boost button puts a joystick where the thumb lands; dragging sets the heading (direction from stick centre to thumb). If the thumb drags past the stick radius, the centre follows it. The head turns toward that direction at a limited turn rate (smooth curves, no instant reversal). When no finger is down, keep the current heading. (An earlier "follow your finger" mode was removed — the user found the joystick much easier.)
 - **Boost button:** large round button in the bottom-right corner (right thumb). Multi-touch must work: steer with left thumb while pressing boost with the right.
-- **Alternative steering — floating joystick:** toggle on the title/pause screen ("Steering: finger / joystick", saved). In joystick mode, wherever the thumb lands becomes the stick centre and the drag direction sets the heading.
 
 ## 4. Movement
 
