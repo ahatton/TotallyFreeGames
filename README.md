@@ -6,7 +6,7 @@ One Android app with lots of free games inside. Launch it, pick a game from the 
 
 | Game | What it is |
 |---|---|
-| **Neon Noodle** | Steer a glowing snake around an endless neon world, eat orbs to grow, and bite chunks out of smaller snakes. NPC snakes do the same, just less cleverly. Landscape, two-handed, with boost, speed pads, difficulty levels, and synthesised music. [Design spec](docs/neon-noodle-spec.md) |
+| **Neon Noodle** | Steer a glowing snake around an endless neon world, eat orbs to grow, and bite chunks out of smaller snakes. NPC snakes do the same, just less cleverly. Landscape, two-handed, with boost, speed pads, difficulty levels, and synthesised music. [Design spec](games/neonnoodle/SPEC.md) |
 
 More games coming.
 
@@ -26,18 +26,24 @@ Requirements: Android SDK (platform 35, build-tools 36) and a JDK 21 installed. 
 
 ## Project layout
 
+Each game is its own Gradle module, so games are built separately and can't depend on each other.
+
 ```
-app/src/main/java/com/totallyfreegames/
-  launcher/      game picker (LauncherActivity, LauncherView, GameCatalog)
-  neonnoodle/    Neon Noodle game (its own Activity + engine)
-docs/            one design spec per game
+app/                 the installable app: the game picker (launcher/) and the list of games
+core/                shared by all games: GameInfo (what the picker shows) and small helpers
+games/
+  neonnoodle/        Neon Noodle: its code, its AndroidManifest.xml (its Activity) and SPEC.md
+build.gradle.kts     shared Android settings for core and every game module
 ```
 
 ### Adding a game
 
-1. Put its code in its own package, e.g. `com.totallyfreegames.mygame`, with an `Activity` as its entry point.
-2. Register the Activity in `app/src/main/AndroidManifest.xml` (pick its `screenOrientation` there).
-3. Add a `GameEntry` to `GameCatalog.games` (title, tagline, accent colour, animated preview).
-4. Add `docs/<game>-spec.md`.
+1. Create `games/<name>/` with a `build.gradle.kts` (copy `games/neonnoodle/build.gradle.kts` and change the namespace to `com.totallyfreegames.<name>`). Gradle picks up any folder in `games/` automatically, and the app depends on it.
+2. Add `src/main/AndroidManifest.xml` declaring the game's `Activity` (with `exported="false"` and its `screenOrientation`).
+3. Add an `object` implementing `com.totallyfreegames.core.GameInfo` (title, tagline, accent colour, animated card preview, Activity class).
+4. Add that object to `GameCatalog.games` in `app/` (the list order is the card order).
+5. Write `games/<name>/SPEC.md`.
+
+A game should keep its own saved data in its own `SharedPreferences` file (e.g. `getSharedPreferences("<name>", ...)`) and only use `core` for shared code.
 
 Everything (graphics and sound) is generated in code — no downloaded assets.

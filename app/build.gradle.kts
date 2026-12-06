@@ -30,3 +30,11 @@ android {
         jvmTarget = "17"
     }
 }
+
+dependencies {
+    implementation(project(":core"))
+    // Every game module in games/ (see settings.gradle.kts). Games list themselves in GameCatalog.
+    rootDir.resolve("games").listFiles()
+        ?.filter { it.isDirectory && it.resolve("build.gradle.kts").exists() }
+        ?.forEach { implementation(project(":games:${it.name}")) }
+}

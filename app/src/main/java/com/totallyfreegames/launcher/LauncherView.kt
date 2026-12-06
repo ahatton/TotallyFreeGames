@@ -125,7 +125,7 @@ class LauncherView(ctx: Context) : View(ctx) {
             c.drawRoundRect(tmp, 12f * d, 12f * d, previewFill)
             c.save()
             c.clipRect(tmp)
-            g.preview(c, tmp, t)
+            g.drawPreview(c, tmp, t)
             c.restore()
             cardEdge.color = g.accent
             cardEdge.setShadowLayer(10f * d, 0f, 0f, g.accent)

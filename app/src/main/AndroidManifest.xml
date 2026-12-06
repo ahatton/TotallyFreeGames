@@ -19,12 +19,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Games: one Activity each -->
-        <activity
-            android:name=".neonnoodle.NeonNoodleActivity"
-            android:exported="false"
-            android:label="Neon Noodle"
-            android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize" />
+        <!-- Each game declares its own Activity in games/<game>/src/main/AndroidManifest.xml. -->
     </application>
 </manifest>
