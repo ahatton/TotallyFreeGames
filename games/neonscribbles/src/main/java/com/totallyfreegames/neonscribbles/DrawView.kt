@@ -102,15 +102,17 @@ class DrawView(ctx: Context, private val s: Scribbles) : SurfaceView(ctx), Surfa
             } catch (_: Exception) {
                 null
             } ?: continue
-            try {
-                synchronized(s) {
+            // Post inside the lock: posting uploads the page bitmap to the GPU, and if a stroke,
+            // fill or undo changed the bitmap mid-upload the GPU would keep a torn copy.
+            synchronized(s) {
+                try {
                     s.dirty = false
                     chrome.draw(canvas, s)
-                }
-            } finally {
-                try {
-                    holder.unlockCanvasAndPost(canvas)
-                } catch (_: Exception) {
+                } finally {
+                    try {
+                        holder.unlockCanvasAndPost(canvas)
+                    } catch (_: Exception) {
+                    }
                 }
             }
         }
