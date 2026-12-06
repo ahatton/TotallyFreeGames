@@ -1,30 +1,55 @@
 # TotallyFreeGames (Android)
 
-One Android app containing many games. It opens to a game picker; each game is its own Activity in its own package. See [README.md](README.md) for layout and how to add a game.
+**The aim:** one Android app that holds a growing collection of free games. No ads, accounts or purchases. It opens to a neon game picker, and each card launches a game. Neon Noodle (a snake game) is the first. More games will be added over time, each built and changed on its own.
 
-## Specs
-- Each game has a design spec at `games/<name>/SPEC.md` — currently [games/neonnoodle/SPEC.md](games/neonnoodle/SPEC.md). Read the relevant spec before building or changing a game's gameplay, and keep it up to date when the user changes a design decision.
+Players include young kids, so keep menus simple and big, offer an easy mode, and add kid-friendly fun such as customisation.
 
-## Key points
-- Native Kotlin Android app, no game engine, no androidx; `Canvas` rendering. Graphics and audio are generated in code (no downloaded assets).
-- App id / namespace: `com.totallyfreegames`. Modules: `:app` (launcher), `:core` (shared `GameInfo` contract + helpers), and one module per game under `games/` (auto-included by `settings.gradle.kts`, auto-added as app dependencies). Shared Android config lives in the root `build.gradle.kts`.
-- Games must stay independent: a game depends only on `:core`, declares its own Activity in its own manifest, uses its own SharedPreferences file, and is registered with one line in `app/.../launcher/GameCatalog.kt`. See README "Adding a game".
-- Output: debug APK via `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`.
+## How the code is organised
 
-## Code map
-- `app/src/main/java/com/totallyfreegames/launcher/` — `LauncherActivity`, `LauncherView` (neon card grid), `GameCatalog` (list of `GameInfo`s).
-- `core/src/main/java/com/totallyfreegames/core/` — `GameInfo` (card title/tagline/accent/preview/Activity), `Immersive.kt` (`hideSystemBars`).
-- `games/neonnoodle/src/main/java/com/totallyfreegames/neonnoodle/` — Neon Noodle:
-  - `NeonNoodleGame.kt` — its `GameInfo` (launcher card + preview); `NeonNoodleActivity.kt` — entry point.
-  - `Game.kt` — state machine, rules (eating, biting, death, spawning), input. Called under `synchronized(game)`.
-  - `Snake.kt` — path-following body; `Brain.kt` — NPC AI personalities.
-  - `Renderer.kt` — sprites + all drawing incl. HUD; `Hud.kt` — HUD/menu layout and hit tests.
-  - `Audio.kt` — synthesised SFX (SoundPool) and streamed music loop.
-  - `Skin.kt` — player customisation data (colours, patterns, presets, saved `SkinConfig`), skin sprites, trail particles.
-  - `FaceArt.kt` — vector-drawn eyes, hats and trail shapes; `Customize.kt` — the Customise screen.
-  - `Util.kt` — tuning constants (`Cfg`), `Difficulty` presets, palette, names, spatial `Grid`, speed `Pads`.
+```
+app/        the installable app: game picker (launcher/) + GameCatalog (the list of games)
+core/       shared by all games: GameInfo (what a card shows) + small helpers (hideSystemBars)
+games/<x>/  one Gradle module per game: its code, AndroidManifest.xml, SPEC.md, CLAUDE.md
+```
 
-## Environment
-- Windows; Android SDK at `%LOCALAPPDATA%\Android\Sdk` (no ANDROID_HOME set). `local.properties` (gitignored) uses forward slashes: `sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk`.
-- JDK on PATH is Corretto 25 (too new for AGP). `gradle/gradle-daemon-jvm.properties` asks Gradle for JDK 21, which it auto-detects (Corretto 21 is installed). No JAVA_HOME needed.
-- No emulator image installed; test on the user's USB-connected Pixel 9 Pro XL with `adb` (`platform-tools/adb.exe install -r ...`, screenshots via `adb exec-out screencap -p`).
+- **Games are independent.**
+  - A game module depends only on `:core`, never on another game.
+  - It declares its own Activity in its own manifest.
+  - It saves to its own SharedPreferences file.
+  - Shared code goes in `core/` only when two or more games really need it.
+- **Gradle wiring is automatic.** `settings.gradle.kts` includes every `games/*` folder that has a `build.gradle.kts`. `app` depends on all of them. Shared Android settings (SDK levels, Java 17) live in the root `build.gradle.kts`, so a game's build file only sets its namespace.
+- **Each game has its own `games/<x>/CLAUDE.md`** with a code map. Read it before working on that game.
+
+## Adding a new game (high level)
+
+Use the `new-game` skill (`.claude/skills/new-game/SKILL.md`) for the full workflow. In short:
+1. **Spec first.** Ask the user questions about the design, then write `games/<x>/SPEC.md`. Show visual options when there's a look or feel choice to make. Build only when the user says so.
+2. **Scaffold.**
+   - Create `games/<x>/build.gradle.kts`, copied from Neon Noodle with namespace `com.totallyfreegames.<x>`.
+   - Add `src/main/AndroidManifest.xml` with the Activity, `exported="false"`, and its orientation.
+   - Write an `object` implementing `GameInfo`: title, tagline, accent, animated card preview and Activity.
+3. **Register.** Add that object to `GameCatalog.games` in `app/src/main/java/com/totallyfreegames/launcher/GameCatalog.kt`. This is the only change needed in `app/`.
+4. **Document and test.**
+   - Add `games/<x>/CLAUDE.md` (code map) and a row in the README games table.
+   - Build and test on the phone.
+
+## Conventions
+
+- Native Kotlin, no game engine, no androidx. Draw with `Canvas` on a custom `SurfaceView` loop. Graphics and sound are generated in code; no downloaded or copyrighted assets.
+- Visual style across the app is neon glow on dark navy. New games should fit in.
+- Keep each game's `SPEC.md` up to date when the user changes a design decision.
+- Commit or push only when the user asks.
+
+## Build and test
+
+- Build with `./gradlew assembleDebug`. The APK is at `app/build/outputs/apk/debug/app-debug.apk`.
+- **Environment:**
+  - Windows; the Android SDK is at `%LOCALAPPDATA%\Android\Sdk` (no ANDROID_HOME set).
+  - `local.properties` is gitignored and uses forward slashes: `sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk`.
+  - The JDK on PATH is Corretto 25, which is too new for AGP. `gradle/gradle-daemon-jvm.properties` asks Gradle for JDK 21, which it finds automatically. No JAVA_HOME needed.
+- **Testing:**
+  - No emulator is installed. Test on the user's USB-connected Pixel 9 Pro XL with `$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe`.
+    - Install with `install -r`; screenshot with `exec-out screencap -p > file.png`.
+    - Tap with `shell input tap x y`.
+    - Check for crashes with `logcat -d -b crash`.
+  - Game Activities aren't exported, so start `com.totallyfreegames/.launcher.LauncherActivity` and tap a card. In portrait, the first card is at about (500, 600).
