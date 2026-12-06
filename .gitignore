@@ -1,0 +1,27 @@
+# Gradle / build output
+.gradle/
+.kotlin/
+build/
+**/build/
+captures/
+*.hprof
+
+# Local machine config (SDK path etc.)
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Built apps and signing keys
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# Claude Code per-user settings
+.claude/settings.local.json

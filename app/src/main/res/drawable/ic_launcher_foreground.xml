@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neon gamepad -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0A1428" android:strokeColor="#3DD8FF" android:strokeWidth="4"
+        android:pathData="M34,40 L74,40 C84,40 90,48 92,60 C94,72 88,78 82,74 L74,66 L34,66 L26,74 C20,78 14,72 16,60 C18,48 24,40 34,40 Z" />
+    <path android:strokeColor="#3DFF9E" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M36,47 L36,59 M30,53 L42,53" />
+    <path android:fillColor="#FF3DF0" android:pathData="M70,48 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path android:fillColor="#FFD23D" android:pathData="M78,56 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path android:fillColor="#3DD8FF" android:pathData="M62,56 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+</vector>
