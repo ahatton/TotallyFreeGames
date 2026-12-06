@@ -2,6 +2,7 @@ package com.totallyfreegames.launcher
 
 import com.totallyfreegames.core.GameInfo
 import com.totallyfreegames.neonnoodle.NeonNoodleGame
+import com.totallyfreegames.neonscribbles.NeonScribblesGame
 
 /**
  * The games on the picker, in card order. Each game lives in its own module under games/
@@ -10,5 +11,6 @@ import com.totallyfreegames.neonnoodle.NeonNoodleGame
 object GameCatalog {
     val games: List<GameInfo> = listOf(
         NeonNoodleGame,
+        NeonScribblesGame,
     )
 }

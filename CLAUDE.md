@@ -52,4 +52,4 @@ Use the `new-game` skill (`.claude/skills/new-game/SKILL.md`) for the full workf
     - Install with `install -r`; screenshot with `exec-out screencap -p > file.png`.
     - Tap with `shell input tap x y`.
     - Check for crashes with `logcat -d -b crash`.
-  - Game Activities aren't exported, so start `com.totallyfreegames/.launcher.LauncherActivity` and tap a card. In portrait, the first card is at about (500, 600).
+  - Game Activities aren't exported, so start `com.totallyfreegames/.launcher.LauncherActivity` and tap a card. In portrait, the first card is at about (500, 600) and the second at about (500, 1100).
