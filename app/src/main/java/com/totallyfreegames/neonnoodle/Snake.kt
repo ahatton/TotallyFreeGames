@@ -34,6 +34,8 @@ class Snake(
     var boostCd = 0f
     var padTimer = 0f
     var brain: Brain? = null
+    /** Speed multiplier (difficulty can slow NPCs down). */
+    var speedMult = 1f
 
     var segCount = 0
     var radius = 0f
@@ -102,7 +104,7 @@ class Snake(
         val mt = turnRate * dt
         angle = wrapAngle(angle + clampf(diff, -mt, mt))
 
-        val sp = Cfg.BASE_SPEED * (if (boosting) Cfg.BOOST_MULT else 1f)
+        val sp = Cfg.BASE_SPEED * speedMult * (if (boosting) Cfg.BOOST_MULT else 1f)
         x += cos(angle) * sp * dt
         y += sin(angle) * sp * dt
         if (dist2(x, y, px[head], py[head]) >= PATH_STEP * PATH_STEP) push(x, y)

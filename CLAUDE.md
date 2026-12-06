@@ -17,6 +17,8 @@ One Android app containing many games. It opens to a game picker; each game is i
   - `Snake.kt` — path-following body; `Brain.kt` — NPC AI personalities.
   - `Renderer.kt` — sprites + all drawing incl. HUD; `Hud.kt` — HUD/menu layout and hit tests.
   - `Audio.kt` — synthesised SFX (SoundPool) and streamed music loop.
+  - `Skin.kt` — player customisation data (colours, patterns, presets, saved `SkinConfig`), skin sprites, trail particles.
+  - `FaceArt.kt` — vector-drawn eyes, hats and trail shapes; `Customize.kt` — the Customise screen.
   - `Util.kt` — tuning constants (`Cfg`), `Difficulty` presets, palette, names, spatial `Grid`, speed `Pads`.
 
 ## Environment

@@ -26,7 +26,9 @@ class Hud {
     val deadBtns = arrayOf(Btn(B_AGAIN), Btn(B_MENU))
     /** Top-left "back to the game picker" button on the title screen. */
     val gamesBtn = Btn(B_GAMES)
-    private val all = arrayOf(titleBtns, pauseBtns, deadBtns, arrayOf(gamesBtn))
+    /** Top-right "Customise" button on the title screen. */
+    val customBtn = Btn(B_CUSTOM)
+    private val all = arrayOf(titleBtns, pauseBtns, deadBtns, arrayOf(gamesBtn, customBtn))
 
     init {
         setLabel(B_RESUME, "Resume")
@@ -34,6 +36,7 @@ class Hud {
         setLabel(B_MENU, "Main menu")
         setLabel(B_AGAIN, "Play again")
         setLabel(B_GAMES, "‹  Games")
+        setLabel(B_CUSTOM, "Customise snake")
     }
 
     fun setLabel(id: Int, label: String) {
@@ -62,6 +65,7 @@ class Hud {
         }
 
         gamesBtn.r.set(insetL + 20f * dp, 18f * dp, insetL + 20f * dp + 130f * dp, 18f * dp + 44f * dp)
+        customBtn.r.set(w - insetR - 20f * dp - 200f * dp, 18f * dp, w - insetR - 20f * dp, 18f * dp + 44f * dp)
 
         // Pause: centred column
         val bw = 280f * dp
@@ -107,5 +111,6 @@ class Hud {
         const val B_AGAIN = 6
         const val B_DIFF = 7
         const val B_GAMES = 8
+        const val B_CUSTOM = 9
     }
 }

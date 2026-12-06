@@ -31,7 +31,7 @@ class Sprites {
         fun darken(c: Int, f: Float): Int =
             Color.rgb((Color.red(c) * f).toInt(), (Color.green(c) * f).toInt(), (Color.blue(c) * f).toInt())
 
-        private fun makeSeg(color: Int): Bitmap {
+        fun makeSeg(color: Int): Bitmap {
             val b = Bitmap.createBitmap(SEG_SIZE, SEG_SIZE, Bitmap.Config.ARGB_8888)
             val c = Canvas(b)
             val m = SEG_SIZE / 2f
@@ -62,7 +62,7 @@ class Sprites {
             return b
         }
 
-        private fun makeOrb(color: Int): Bitmap {
+        fun makeOrb(color: Int): Bitmap {
             val b = Bitmap.createBitmap(ORB_SIZE, ORB_SIZE, Bitmap.Config.ARGB_8888)
             val c = Canvas(b)
             val m = ORB_SIZE / 2f
@@ -96,7 +96,14 @@ class Sprites {
 }
 
 class Renderer(private val density: Float) {
+    companion object {
+        /** Player head radius as a multiple of body radius (NPCs use 1.15). */
+        const val PLAYER_HEAD = 1.4f
+    }
+
     private val sprites = Sprites()
+    val skinSprites = SkinSprites()
+    val face = FaceArt()
     private val bmpPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val tmp = RectF()
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -123,8 +130,6 @@ class Renderer(private val density: Float) {
     private val padRect = RectF(-Pads.HL, -Pads.HW, Pads.HL, Pads.HW)
     private val padBuf = FloatArray(6)
 
-    private val eyeWhite = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-    private val eyePupil = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
 
     private val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(190, 255, 255, 255)
@@ -215,12 +220,17 @@ class Renderer(private val density: Float) {
         drawDots(c, left, top, right, bottom)
         drawPads(c, g, left, top, right, bottom)
         drawFood(c, g, left, top, right, bottom)
-        for (s in g.snakes) if (s.alive && s !== g.player) drawSnake(c, g, s, left, top, right, bottom)
-        g.player?.let { if (it.alive) drawSnake(c, g, it, left, top, right, bottom) }
+        face.drawTrail(c, g.trail)
+        for (s in g.snakes) if (s.alive && s !== g.player) drawSnake(c, s, g.time, null, left, top, right, bottom)
+        g.player?.let { if (it.alive) drawSnake(c, it, g.time, g.skin, left, top, right, bottom) }
         drawParticles(c, g)
         c.restore()
 
-        drawNames(c, g, scale, w, h)
+        if (g.state == Game.State.CUSTOMIZE) {
+            g.custom.draw(c, this, g)
+            return
+        }
+        if (g.state != Game.State.TITLE) drawNames(c, g, scale, w, h)
         drawHud(c, g, w, h)
     }
 
@@ -298,11 +308,21 @@ class Renderer(private val density: Float) {
         bmpPaint.alpha = 255
     }
 
-    private fun drawSnake(c: Canvas, g: Game, s: Snake, left: Float, top: Float, right: Float, bottom: Float) {
+    /**
+     * Draws a snake in world coordinates. When [skin] is given (the player), the body uses the
+     * player's colours/pattern and the head gets their eyes and hat; otherwise NPC colours.
+     */
+    fun drawSnake(
+        c: Canvas, s: Snake, time: Float, skin: SkinConfig?,
+        left: Float, top: Float, right: Float, bottom: Float
+    ) {
         val r = s.radius
-        val margin = r * 2.5f
-        val alpha = if (s.grace > 0f && sin(g.time * 30f) < 0f) 110 else 255
+        val margin = r * 2.5f + (if (skin != null) r * 2f else 0f)
+        val alpha = if (s.grace > 0f && sin(time * 30f) < 0f) 110 else 255
         val n = s.segCount
+        if (skin != null) skinSprites.ensure(skin)
+        // The player's head is drawn bigger so their hat and eyes are easy to see.
+        val headScale = if (skin != null) PLAYER_HEAD else 1.15f
 
         if (s.boosting) {
             bmpPaint.alpha = (alpha * 0.45f).toInt()
@@ -312,7 +332,7 @@ class Renderer(private val density: Float) {
                 val x = s.segX[k]; val y = s.segY[k]
                 if (x > left - margin && x < right + margin && y > top - margin && y < bottom + margin) {
                     tmp.set(x - gh, y - gh, x + gh, y + gh)
-                    c.drawBitmap(sprites.orb[s.rim], null, tmp, bmpPaint)
+                    c.drawBitmap(if (skin != null) skinSprites.glow else sprites.orb[s.rim], null, tmp, bmpPaint)
                 }
                 k -= 2
             }
@@ -323,24 +343,21 @@ class Renderer(private val density: Float) {
         for (k in n - 1 downTo 0) {
             val x = s.segX[k]; val y = s.segY[k]
             if (x < left - margin || x > right + margin || y < top - margin || y > bottom + margin) continue
-            val rr = if (k == 0) r * 1.15f else r
+            val rr = if (k == 0) r * headScale else r
             val half = rr * segScale
             tmp.set(x - half, y - half, x + half, y + half)
-            c.drawBitmap(if (k % 3 == 0) sprites.seg[s.accent] else sprites.seg[s.rim], null, tmp, bmpPaint)
+            val bmp = if (skin != null) skinSprites.seg[SkinPattern.slot(skin.pattern, k, time)]
+            else if (k % 3 == 0) sprites.seg[s.accent] else sprites.seg[s.rim]
+            c.drawBitmap(bmp, null, tmp, bmpPaint)
         }
         bmpPaint.alpha = 255
 
-        // eyes
         val hx = s.x; val hy = s.y
         if (hx < left - margin || hx > right + margin || hy < top - margin || hy > bottom + margin) return
-        val hr = r * 1.15f
-        val look = s.targetAngle
-        for (side in 0..1) {
-            val ea = s.angle + (side * 2 - 1) * 0.6f
-            val ex = hx + cos(ea) * hr * 0.5f
-            val ey = hy + sin(ea) * hr * 0.5f
-            c.drawCircle(ex, ey, hr * 0.33f, eyeWhite)
-            c.drawCircle(ex + cos(look) * hr * 0.13f, ey + sin(look) * hr * 0.13f, hr * 0.17f, eyePupil)
+        if (skin != null) {
+            face.drawFace(c, hx, hy, s.angle, s.targetAngle, r * headScale, skin.eyes, skin.hat, skin.mainColor, time, alpha)
+        } else {
+            face.drawFace(c, hx, hy, s.angle, s.targetAngle, r * 1.15f, SkinOpt.E_NORMAL, SkinOpt.H_NONE, Color.WHITE, time)
         }
     }
 
@@ -383,14 +400,14 @@ class Renderer(private val density: Float) {
         }
     }
 
-    private fun drawButton(c: Canvas, b: Btn) {
+    fun drawButton(c: Canvas, b: Btn) {
         val rad = b.r.height() / 2f
         c.drawRoundRect(b.r, rad, rad, btnFill)
         c.drawRoundRect(b.r, rad, rad, btnEdge)
         c.drawText(b.label, b.r.centerX(), b.r.centerY() + btnText.textSize * 0.35f, btnText)
     }
 
-    private fun drawGlowTitle(c: Canvas, text: String, x: Float, y: Float, color: Int, size: Float) {
+    fun drawGlowTitle(c: Canvas, text: String, x: Float, y: Float, color: Int, size: Float) {
         titlePaint.textSize = size
         titlePaint.setShadowLayer(18f * density, 0f, 0f, color)
         titlePaint.color = color
@@ -442,6 +459,7 @@ class Renderer(private val density: Float) {
                 centerText.alpha = 255
                 for (b in hud.titleBtns) drawButton(c, b)
                 drawButton(c, hud.gamesBtn)
+                drawButton(c, hud.customBtn)
             }
             Game.State.PAUSED -> {
                 c.drawRect(0f, 0f, w, h, dimPaint)
@@ -464,7 +482,7 @@ class Renderer(private val density: Float) {
                     for (b in hud.deadBtns) drawButton(c, b)
                 }
             }
-            Game.State.PLAYING -> {}
+            Game.State.PLAYING, Game.State.CUSTOMIZE -> {}
         }
     }
 

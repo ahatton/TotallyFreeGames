@@ -41,7 +41,7 @@ Deliverable: an installable **APK** (debug-signed is fine) built from this repo.
 
 - **Endless map** — no walls. The world is split into chunks generated procedurally around the player (seeded per chunk so revisiting looks consistent); far-away chunks are unloaded.
 - Background: dark with a subtle glowing grid/hex pattern that scrolls with the camera (gives a sense of motion).
-- Camera follows the player's head, and **zooms out gradually as the player grows** so big snakes still see enough around them.
+- Camera follows the player's head, and **zooms out gradually as the player grows** so big snakes still see enough around them (starts at 650 world units tall, up to 3.2x that for huge snakes).
 
 ### Food (varied orbs)
 
@@ -94,13 +94,14 @@ Size comparison uses **length (mass)**.
   - **Coward** — eats, but flees early from any bigger snake, boosts away when scared.
   - **Hunter** — eats, and chases smaller snakes (including the player) to bite them; boosts when close.
   - **Opportunist** — eats, swarms toward big pellet spills from bites/deaths.
-- **Difficulty setting** (title + pause menu, saved; default Normal): Easy / Normal / Hard. It changes NPC reaction time, how often they miss danger, how many are hunters, hunter sight range, aim and boosting, how often NPCs spawn much bigger than you, and NPC count (16 / 18 / 20). Hard is the original tuning. Values live in `Difficulty.LEVELS` in `Util.kt`.
+- **Difficulty setting** (title + pause menu, saved; default Normal): Very easy / Easy / Normal / Hard. It changes NPC reaction time, how often they miss danger, how many are hunters, hunter sight range, aim and boosting, how often NPCs spawn much bigger than you, and NPC count (12 / 16 / 18 / 20). Hard is the original tuning. Values live in `Difficulty.LEVELS` in `Util.kt`.
+- **Very easy (young kids):** the player can't die — running into a bigger snake bounces you off (brief flicker), and bites can shrink you but never below a small safe size. No hunters, NPCs 15% slower and always spawn smaller than you, and food is pulled in from 1.7x further away.
 - NPCs follow the same rules as the player (biting, dying, speed pads, boost orbs, no self-collision).
 
 ## 9. Death & game over
 
 - Player dies → body explodes into pellets, camera holds briefly, then a game-over overlay: score, best score, "NEW BEST!" if beaten, tap to restart.
-- Best score saved on the device (`SharedPreferences`).
+- Best score saved on the device (`SharedPreferences`) — on death, and also when leaving a run via Restart / Main menu / back / closing the app (so Very easy runs, which never end in death, still count).
 
 ## 10. HUD
 
@@ -114,10 +115,22 @@ Size comparison uses **length (mass)**.
 Chosen by the user from animated previews: **style C (neon outline) on a dot field**.
 
 - Dark background (near-black navy) with a faint cyan **dot field**.
-- Snakes: each segment is a **dark bead with a bright glowing neon rim** (Tron-like); every 3rd segment uses the snake's accent colour; head slightly larger with two eyes that look in the direction of travel. Extra glow while boosting.
+- Snakes: each segment is a **dark bead with a bright glowing neon rim** (Tron-like); every 3rd segment uses the snake's accent colour; head slightly larger with two eyes that look in the direction of travel (the player's head is drawn bigger, 1.4x body radius vs 1.15x for NPCs, so hats and eyes are easy to see). Extra glow while boosting.
 - Orbs glow and gently pulse; big orbs pulse more.
 - Particle effects: bites, deaths, eating sparkles, boost trail.
 - Everything is drawn in code (no external art files needed) — but keep the drawing code organised so assets could be swapped later.
+
+### Player customisation (kid-friendly)
+
+"Customise snake" button (top-right of the title screen) opens a Customise screen: a live preview snake on the left, tabs on the right. Every change saves immediately (SharedPreferences) and applies to the player's snake in game. NPCs keep their random palette look.
+
+- **Skins** — 12 ready-made looks that set everything at once: Classic, Unicorn, Dragon, Candy Cane, Ice Queen, Cool Dude, Watermelon, Galaxy, Royal, Ghost, Party, Tiger.
+- **Colours** — main + second colour from 14 neon colours.
+- **Pattern** — Stripes, Solid, Zebra, Bands, Rainbow (animated, flows along the body), Fade (main to second and back), Spots.
+- **Face** — hat: None, Crown, Party hat, Cat ears, Horns, Unicorn horn, Halo, Shades, Bow; eyes: Normal, Googly (wobbly pupils), Angry, Happy.
+- **Trail** — None, Sparkles, Hearts, Stars, Bubbles: shapes that drift off the body in the skin's colours (more while boosting).
+
+Everything is drawn in code (`Skin.kt`, `FaceArt.kt`, `Customize.kt`). Ideas not built yet: unlocking items by reaching lengths, naming your snake.
 
 ## 12. Audio
 

@@ -15,7 +15,7 @@ import kotlin.math.sqrt
  * (the game thread and the UI thread both touch it).
  */
 class Game(private val prefs: SharedPreferences, val audio: Audio) {
-    enum class State { TITLE, PLAYING, PAUSED, DEAD }
+    enum class State { TITLE, PLAYING, PAUSED, DEAD, CUSTOMIZE }
 
     var state = State.TITLE
         private set
@@ -27,6 +27,11 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
     val foodGrid = Grid(110f, 64, 4096)
     val segGrid = Grid(80f, 88, 8192)
     val hud = Hud()
+    /** The player's snake look (colours, pattern, hat, eyes, trail). */
+    val skin = SkinConfig().also { it.load(prefs) }
+    val custom = CustomizeScreen(skin, prefs, audio)
+    val trail = TrailPool(300)
+    private val trailEmitter = TrailEmitter()
 
     var camX = 0f
     var camY = 0f
@@ -55,7 +60,7 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
     var soundOn = prefs.getBoolean("sound", true)
         private set
     /** Index into Difficulty.LEVELS. Default Normal. */
-    var difficulty = prefs.getInt("difficulty", 1).coerceIn(0, Difficulty.LEVELS.size - 1)
+    var difficulty = loadDifficulty()
         private set
     val diff: Difficulty get() = Difficulty.LEVELS[difficulty]
     /** 0 = follow finger, 1 = floating joystick. */
@@ -96,12 +101,14 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         screenH = h.toFloat()
         dp = density
         hud.layout(screenW, screenH, dp, insetL, insetR)
+        custom.layout(screenW, screenH, dp, insetL, insetR)
     }
 
     private fun resetWorld(withPlayer: Boolean) {
         snakes.clear()
         food.clear()
         particles.clear()
+        trail.clear()
         player = null
         focusX = 0f
         focusY = 0f
@@ -118,7 +125,19 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         wasBoostReady = true
     }
 
+    /** Saves the current run's length as best if it beats it (also used when you never die, e.g. Very easy). */
+    private fun saveBestFromLiveRun() {
+        val p = player ?: return
+        if (!p.alive) return
+        val s = p.mass.toInt()
+        if (s > best) {
+            best = s
+            prefs.edit().putInt("best", best).apply()
+        }
+    }
+
     private fun startGame() {
+        saveBestFromLiveRun()
         resetWorld(true)
         state = State.PLAYING
         newBest = false
@@ -127,6 +146,7 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
     }
 
     private fun toTitle() {
+        saveBestFromLiveRun()
         resetWorld(false)
         state = State.TITLE
         clearPointers()
@@ -192,12 +212,14 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
             State.PLAYING -> pause()
             State.PAUSED -> resume()
             State.DEAD -> toTitle()
+            State.CUSTOMIZE -> state = State.TITLE
             State.TITLE -> return false
         }
         return true
     }
 
     fun onAppPause() {
+        saveBestFromLiveRun()
         if (state == State.PLAYING) pause()
         clearPointers()
     }
@@ -245,7 +267,14 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
 
     private fun tap(x: Float, y: Float) {
         when (state) {
+            State.CUSTOMIZE -> if (custom.tap(x, y)) state = State.TITLE
             State.TITLE -> {
+                if (hud.customBtn.r.contains(x, y)) {
+                    audio.play(Sfx.CLICK)
+                    custom.open()
+                    state = State.CUSTOMIZE
+                    return
+                }
                 if (hud.gamesBtn.r.contains(x, y)) {
                     audio.play(Sfx.CLICK)
                     onExit?.invoke()
@@ -297,9 +326,17 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         updateLabels()
     }
 
+    /** "difficulty" (old) indexed Easy/Normal/Hard; "difficulty_v2" adds Very easy at index 0. */
+    private fun loadDifficulty(): Int {
+        val v = if (prefs.contains("difficulty_v2")) prefs.getInt("difficulty_v2", Difficulty.NORMAL)
+        else if (prefs.contains("difficulty")) prefs.getInt("difficulty", 1) + 1
+        else Difficulty.NORMAL
+        return v.coerceIn(0, Difficulty.LEVELS.size - 1)
+    }
+
     private fun cycleDifficulty() {
         difficulty = (difficulty + 1) % Difficulty.LEVELS.size
-        prefs.edit().putInt("difficulty", difficulty).apply()
+        prefs.edit().putInt("difficulty_v2", difficulty).apply()
         audio.play(Sfx.CLICK)
         updateLabels()
     }
@@ -322,7 +359,8 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         if (p != null && p.alive) {
             focusX = p.x
             focusY = p.y
-        } else if (state == State.TITLE) {
+        } else if (state == State.TITLE || state == State.CUSTOMIZE) {
+            if (state == State.CUSTOMIZE) custom.update(dt)
             driftAngle += dt * 0.05f
             focusX += cos(driftAngle) * 60f * dt
             focusY += sin(driftAngle) * 60f * dt
@@ -338,8 +376,10 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
             val s = snakes[i]
             if (s.alive) s.brain?.update(s, this, dt)
         }
+        val npcSpeed = diff.npcSpeed
         for (i in snakes.indices) {
             val s = snakes[i]
+            if (s.brain != null) s.speedMult = npcSpeed
             if (s.alive) s.update(dt)
         }
 
@@ -353,12 +393,13 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         eatFood(dt)
         collide()
         particles.update(dt)
+        if (p != null && p.alive) trailEmitter.update(trail, p, skin, time, dt) else trail.update(dt)
         updateCamera(dt)
     }
 
     private fun targetViewH(): Float {
         val m = player?.mass ?: 30f
-        return Cfg.BASE_VIEW_H * (1f + min(1.6f, max(0f, (sqrt(m) - 3.16f) / 14f)))
+        return Cfg.BASE_VIEW_H * (1f + min(2.2f, max(0f, (sqrt(m) - 3.16f) / 14f)))
     }
 
     private fun updateCamera(dt: Float) {
@@ -409,6 +450,7 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
             else -> base * rnd(1.4f, 2.5f)
         }
         if (rnd() < 0.3f) m = rnd(6f, 40f)
+        if (diff.smallNpcsOnly) m = base * rnd(0.3f, 0.9f)
         m = clampf(m, 5f, 4000f)
 
         val pr = rnd()
@@ -503,7 +545,7 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
             val s = snakes[si]
             if (!s.alive) continue
             val hr = s.radius
-            val magnet = hr * 2.2f + 30f
+            val magnet = (hr * 2.2f + 30f) * (if (s.isPlayer) diff.magnet else 1f)
             foodGrid.query(s.x, s.y, magnet + 12f) { i ->
                 if (food.alive[i]) {
                     val dx = s.x - food.x[i]
@@ -574,14 +616,14 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
             val diff = a.mass - b.mass
             val tol = 0.5f + 0.02f * max(a.mass, b.mass)
             if (abs(diff) <= tol) {
-                if (hitSeg <= 1) bounce(a, b) else kill(a)
+                if (hitSeg <= 1) bounce(a, b) else crash(a, b)
             } else if (diff > 0f) {
                 if (a.biteCd <= 0f) {
                     bite(b, hitSeg, a)
                     a.biteCd = Cfg.BITE_COOLDOWN
                 }
             } else {
-                kill(a)
+                crash(a, b)
             }
         }
     }
@@ -594,16 +636,43 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         b.grace = max(b.grace, 0.3f)
     }
 
+    private fun isProtected(s: Snake) = s.isPlayer && diff.protectPlayer
+
+    /** [a]'s head ran into [b], which is at least as big: [a] dies, unless it's a protected player. */
+    private fun crash(a: Snake, b: Snake) {
+        if (!isProtected(a)) {
+            kill(a); return
+        }
+        // Very easy: bounce away from the other snake and flicker briefly instead of dying.
+        val ang = atan2(a.y - b.y, a.x - b.x)
+        a.angle = wrapAngle(a.angle + PI_F)
+        a.targetAngle = ang
+        a.grace = max(a.grace, 1f)
+        audio.play(Sfx.BIG, 0.6f, 0.6f)
+    }
+
     private fun isNearView(x: Float, y: Float): Boolean =
         abs(x - camX) < viewHalfW() + 200f && abs(y - camY) < viewH * 0.5f + 200f
 
-    private fun bite(v: Snake, k: Int, attacker: Snake) {
-        if (k <= 1) {
-            kill(v); return
-        }
-        val newMass = Snake.massForSegs(k)
-        if (newMass < Cfg.MIN_MASS) {
-            kill(v); return
+    private fun bite(v: Snake, k0: Int, attacker: Snake) {
+        var k = k0
+        var newMass = if (k <= 1) 0f else Snake.massForSegs(k)
+        if (isProtected(v)) {
+            // Very easy: a bite can shrink you, but never below a small safe size.
+            val floor = Cfg.START_MASS * 0.6f
+            if (newMass < floor) {
+                newMass = floor
+                k = Snake.segsForMass(floor)
+            }
+            v.grace = max(v.grace, 1f)
+            if (k >= v.segCount || newMass >= v.mass) {
+                audio.play(Sfx.BIG, 0.6f, 0.6f)
+                return
+            }
+        } else {
+            if (k <= 1 || newMass < Cfg.MIN_MASS) {
+                kill(v); return
+            }
         }
         val lost = v.mass - newMass
         if (lost <= 0f) return

@@ -20,15 +20,15 @@ object Cfg {
     const val GRACE = 2f
     const val BITE_COOLDOWN = 0.3f
 
-    const val ACTIVE_R = 2800f
-    const val FOOD_TARGET = 2200
+    const val ACTIVE_R = 3200f
+    const val FOOD_TARGET = 2800
     const val FOOD_MAX = 4500
     const val PELLET_LIFE = 45f
 
-    const val BASE_VIEW_H = 750f
+    const val BASE_VIEW_H = 650f
 }
 
-/** NPC difficulty presets. HARD is the original tuning. */
+/** Difficulty presets. HARD is the original tuning; VERY EASY is for young kids. */
 class Difficulty(
     val label: String,
     val thinkMin: Float, val thinkMax: Float, // seconds between NPC decisions
@@ -38,10 +38,20 @@ class Difficulty(
     val hunterAim: Float,                     // hunter aim error (radians, +/-)
     val hunterBoost: Float,                   // chance a close hunter boosts
     val bigShare: Float,                      // chance an NPC spawns much bigger than you
-    val npcCount: Int
+    val npcCount: Int,
+    val protectPlayer: Boolean = false,       // player can't die: bounces off, bites never finish them
+    val npcSpeed: Float = 1f,                 // NPC speed multiplier
+    val magnet: Float = 1f,                   // player's food-pull range multiplier
+    val smallNpcsOnly: Boolean = false        // NPCs always spawn smaller than the player
 ) {
     companion object {
+        /** Index of Normal; the default. */
+        const val NORMAL = 2
         val LEVELS = arrayOf(
+            Difficulty(
+                "Very easy", 0.7f, 1.1f, 0.5f, 0f, 0.5f, 0.6f, 0f, 0f, 12,
+                protectPlayer = true, npcSpeed = 0.85f, magnet = 1.7f, smallNpcsOnly = true
+            ),
             Difficulty("Easy", 0.55f, 0.9f, 0.45f, 0.08f, 0.6f, 0.5f, 0.15f, 0.08f, 16),
             Difficulty("Normal", 0.4f, 0.7f, 0.35f, 0.14f, 0.8f, 0.3f, 0.35f, 0.14f, 18),
             Difficulty("Hard", 0.3f, 0.6f, 0.3f, 0.2f, 1.0f, 0.2f, 0.6f, 0.2f, 20)
