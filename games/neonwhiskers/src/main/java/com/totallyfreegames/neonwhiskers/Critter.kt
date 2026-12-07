@@ -69,7 +69,6 @@ class CatCritter : Critter {
     private val path = Path()
     private val oval = RectF()
     private var haloColor = 0
-    private var haloR = 0f
 
     override fun draw(c: Canvas, x: Float, feetY: Float, size: Float, pose: Pose, glow: Int, hat: Int) {
         val u = size / 100f
@@ -80,13 +79,15 @@ class CatCritter : Critter {
         c.scale(pose.sx, pose.sy, x, feetY)
 
         // soft halo behind everything
-        if (haloColor != glow || abs(haloR - 85f * u) > 0.5f) {
-            haloColor = glow; haloR = 85f * u
-            halo.shader = RadialGradient(0f, 0f, haloR, alpha(glow, 110), alpha(glow, 0), Shader.TileMode.CLAMP)
+        // built once per colour at radius 1 and scaled, so different sizes share it
+        if (haloColor != glow || halo.shader == null) {
+            haloColor = glow
+            halo.shader = RadialGradient(0f, 0f, 1f, alpha(glow, 110), alpha(glow, 0), Shader.TileMode.CLAMP)
         }
         c.save()
         c.translate(x + 5f * u, feetY - 42f * u)
-        c.drawCircle(0f, 0f, haloR, halo)
+        c.scale(85f * u, 85f * u)
+        c.drawCircle(0f, 0f, 1f, halo)
         c.restore()
 
         line.color = outline

@@ -126,6 +126,11 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
     private val hitScale get() = diff.hitScale
     private val catHitHalfW get() = catSize * 0.4f * hitScale
 
+    private companion object {
+        /** Run cycle wraps here so the phase never grows large enough to lose precision. */
+        const val TWO_PI = (2.0 * Math.PI).toFloat()
+    }
+
     init {
         audio.enabled = soundOn
         audio.musicOn = musicOn
@@ -148,7 +153,7 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
             State.TITLE, State.DRESSUP -> {
                 idleScroll += dt * W * 0.18f
                 if (state == State.TITLE) {
-                    pose.set(Pose.RUN, eyesNow()); pose.phase += dt * 11f
+                    pose.set(Pose.RUN, eyesNow()); pose.phase = (pose.phase + dt * 11f) % TWO_PI
                 } else {
                     pose.set(Pose.STAND, eyesNow())
                 }
@@ -216,7 +221,7 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         val eyes = eyesNow()
         if (onGround) {
             pose.set(Pose.RUN, eyes)
-            pose.phase += dt * speed / (catSize * 0.28f)
+            pose.phase = (pose.phase + dt * speed / (catSize * 0.28f)) % TWO_PI
             pose.sx = 1f + 0.16f * squash
             pose.sy = 1f - 0.16f * squash
         } else {

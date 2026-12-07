@@ -212,12 +212,14 @@ class Renderer(private val dp: Float) {
             c.drawCircle(cx + 4f * dp, by - 1f * dp, 2f * dp, fill)
         }
 
-        // fish count + distance
-        val fx = g.W / 2f
-        art.fish(c, fx - 44f * dp, top + 22f * dp, 40f * dp, false)
-        glowText(c, "${g.fish}", fx - 16f * dp, top + 34f * dp, 32f * dp, Pal.FISH, Paint.Align.LEFT)
-        small.textSize = 14f * dp
-        c.drawText("${g.metres.toInt()} m", fx, top + 58f * dp, small)
+        // fish count + distance (hidden under the pause menu, whose heading sits there)
+        if (g.state != Game.State.PAUSED) {
+            val fx = g.W / 2f
+            art.fish(c, fx - 44f * dp, top + 22f * dp, 40f * dp, false)
+            glowText(c, "${g.fish}", fx - 16f * dp, top + 34f * dp, 32f * dp, Pal.FISH, Paint.Align.LEFT)
+            small.textSize = 14f * dp
+            c.drawText("${g.metres.toInt()} m", fx, top + 58f * dp, small)
+        }
 
         // pause button
         val p = g.hud.pause
