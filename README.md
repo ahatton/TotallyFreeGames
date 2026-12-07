@@ -9,6 +9,7 @@ One Android app with lots of free games inside. Launch it, pick a game from the 
 | **Neon Noodle** | Steer a glowing snake around an endless neon world, eat orbs to grow, and bite chunks out of smaller snakes. NPC snakes do the same, just less cleverly. Landscape, two-handed, with boost, speed pads, difficulty levels, and synthesised music. [Design spec](games/neonnoodle/SPEC.md) |
 | **Neon Scribbles** | A drawing game for young kids: pens, crayon, neon, rainbow and sparkle brushes, mirror drawing, fill bucket, stamps and a rubber, on a blank page or one of 10 colouring pages. Saves pictures to Photos. Landscape. [Design spec](games/neonscribbles/SPEC.md) |
 | **Neon Whiskers** | An endless runner for young kids: a glowing plush cat jumps over puddles, sleeping dogs and cactuses and collects fish. Hearts on Cat and Tiger; on Kitten you can't lose and the run ends with a nap. Power-ups, four changing scenes, colours and unlockable hats. Landscape, one tap. [Design spec](games/neonwhiskers/SPEC.md) |
+| **Neon Racers** | A racing game for young kids with no computer opponents: drive a glowing toy vehicle down a pseudo-3D neon road, beat the clock for 1-3 stars, and spend coins on speed, turbo and grip upgrades and new vehicles (scooter, ice-cream van, monster truck, unicorn cart, rocket car). Four worlds of four races, animal drivers, paint colours, horns, and a Helper mode that steers for you. Landscape. [Design spec](games/neonracers/SPEC.md) |
 
 More games coming.
 
@@ -37,6 +38,7 @@ games/
   neonnoodle/        Neon Noodle: its code, its AndroidManifest.xml (its Activity) and SPEC.md
   neonscribbles/     Neon Scribbles, the drawing game
   neonwhiskers/      Neon Whiskers, the cat runner
+  neonracers/        Neon Racers, the racing game
 build.gradle.kts     shared Android settings for core and every game module
 ```
 
