@@ -8,6 +8,7 @@ One Android app with lots of free games inside. Launch it, pick a game from the 
 |---|---|
 | **Neon Noodle** | Steer a glowing snake around an endless neon world, eat orbs to grow, and bite chunks out of smaller snakes. NPC snakes do the same, just less cleverly. Landscape, two-handed, with boost, speed pads, difficulty levels, and synthesised music. [Design spec](games/neonnoodle/SPEC.md) |
 | **Neon Scribbles** | A drawing game for young kids: pens, crayon, neon, rainbow and sparkle brushes, mirror drawing, fill bucket, stamps and a rubber, on a blank page or one of 10 colouring pages. Saves pictures to Photos. Landscape. [Design spec](games/neonscribbles/SPEC.md) |
+| **Neon Whiskers** | An endless runner for young kids: a glowing plush cat jumps over puddles, sleeping dogs and cactuses and collects fish. Hearts on Cat and Tiger; on Kitten you can't lose and the run ends with a nap. Power-ups, four changing scenes, colours and unlockable hats. Landscape, one tap. [Design spec](games/neonwhiskers/SPEC.md) |
 
 More games coming.
 
@@ -35,6 +36,7 @@ core/                shared by all games: GameInfo (what the picker shows) and s
 games/
   neonnoodle/        Neon Noodle: its code, its AndroidManifest.xml (its Activity) and SPEC.md
   neonscribbles/     Neon Scribbles, the drawing game
+  neonwhiskers/      Neon Whiskers, the cat runner
 build.gradle.kts     shared Android settings for core and every game module
 ```
 
