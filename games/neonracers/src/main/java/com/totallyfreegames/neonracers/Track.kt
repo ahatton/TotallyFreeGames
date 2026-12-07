@@ -7,9 +7,6 @@ import kotlin.math.sign
 /** Something on the road: a cone, a star, a boost pad or a ramp. */
 class Thing(val seg: Int, val x: Float, val kind: Int, val air: Boolean = false, val easySkip: Boolean = false) {
     var gone = false
-    /** Seconds since a cone was bumped (it tumbles away); -1 = not bumped. */
-    var hitT = -1f
-    var flyDir = 1f
 
     /** Half-width in road half-widths, for hits. */
     val half: Float get() = when (kind) {
@@ -113,6 +110,18 @@ class Track(val world: Int, val race: Int) {
         return if (abs(c) < 6f) 0f else (sign(c) * 0.45f)
     }
 
+    /** The first segment from [s] (looking up to 80 ahead) that starts [len] gentle segments, or -1. */
+    private fun straightFrom(s: Int, len: Int, last: Int): Int {
+        var i = s
+        while (i < minOf(s + 80, last - len)) {
+            var ok = true
+            for (j in i until i + len) if (abs(curve[j]) >= 1f) { ok = false; break }
+            if (ok) return i
+            i++
+        }
+        return -1
+    }
+
     private fun place(r: Random) {
         val first = Cfg.START_SEG + 30
         val last = finishSeg - 25
@@ -130,13 +139,15 @@ class Track(val world: Int, val race: Int) {
                     for (i in 0 until 5) if (s + i * 4 < last) put(Thing(s + i * 4, x, Thing.STAR))
                     s += 24
                 }
-                // a boost pad on a lane
-                k == 1 && race >= 0 && abs(curve[s]) < 1f -> {
+                // a boost pad on a lane, on the next straight bit
+                k == 1 && straightFrom(s, 4, last) >= 0 -> {
+                    s = straightFrom(s, 4, last)
                     put(Thing(s, Cfg.LANES[r.nextInt(3)], Thing.PAD))
                     s += 12
                 }
-                // a ramp in the middle with stars in the air after it
-                k == 4 && race >= 1 && abs(curve[s]) < 1f -> {
+                // a ramp in the middle with stars in the air after it, on the next straight bit
+                k == 4 && race >= 1 && straightFrom(s, 18, last) >= 0 -> {
+                    s = straightFrom(s, 18, last)
                     put(Thing(s, 0f, Thing.RAMP))
                     for (i in 0 until 3) put(Thing(s + 5 + i * 4, 0f, Thing.STAR, air = true))
                     s += 22
@@ -161,12 +172,23 @@ class Track(val world: Int, val race: Int) {
         /** Top speed in world units per second for a speed stat. */
         fun topSpeed(stat: Int) = (Cfg.TOP_BASE + Cfg.TOP_PER * stat) * Cfg.SEG
 
-        /** Silver and gold target times, from what the Bubble Car can do with no upgrades. */
+        /**
+         * Silver and gold target times. "Perfect" is what the Bubble Car with no upgrades can do by
+         * catching every star (turbos) and every boost pad; gold needs a bit more than that, so it
+         * takes an upgrade or two. Silver is a little slower than perfect.
+         */
         fun targets(track: Track, out: FloatArray) {
-            val top = topSpeed(Vehicles.ALL[0].speed)
-            val ideal = track.length / top + Cfg.ACCEL_TIME * 0.5f
-            out[0] = ideal * 0.97f               // silver: needs a few stars, pads or a turbo
-            out[1] = track.length / (top * 1.14f) + Cfg.ACCEL_TIME * 0.5f // gold
+            val bubble = Vehicles.ALL[0]
+            val top = topSpeed(bubble.speed)
+            val turboSecs = Cfg.TURBO_BASE + Cfg.TURBO_PER * bubble.turbo
+            val turboSave = turboSecs * (Cfg.TURBO_BOOST - 1f)
+            val padSave = Cfg.PAD_TIME * (Cfg.PAD_BOOST - 1f)
+            var pads = 0
+            for (l in track.things) l?.forEach { if (it.kind == Thing.PAD) pads++ }
+            val perfect = track.length / top + Cfg.ACCEL_TIME * 0.5f -
+                (track.starCount / Cfg.STARS_PER_TURBO) * turboSave - pads * padSave
+            out[0] = perfect * 1.06f // silver
+            out[1] = perfect * 0.96f // gold
         }
     }
 }

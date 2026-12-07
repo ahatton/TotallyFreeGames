@@ -9,7 +9,8 @@ import kotlin.math.min
 interface RaceEvents {
     fun onBeep(go: Boolean)
     fun onStar(streak: Int)
-    fun onCone()
+    /** [dir] is the side the cone flies to (-1 left, 1 right). */
+    fun onCone(dir: Float)
     fun onPad()
     fun onRamp()
     fun onLand()
@@ -20,6 +21,8 @@ interface RaceEvents {
 }
 
 class Particle {
+    /** 0 confetti, 1 bumped cone, 2 star sparkle. */
+    var kind = 0
     var x = 0f; var y = 0f; var vx = 0f; var vy = 0f; var life = 0f; var max = 1f; var color = 0; var size = 1f
     var spin = 0f
 }
@@ -60,7 +63,7 @@ class Race(
     private var streak = 0
     private var streakT = 0f
     private var bumpyT = 0f
-    private var beeped = 3
+    private var beeped = 4
 
     val top = Track.topSpeed(speedStat)
     private val turboTime = Cfg.TURBO_BASE + Cfg.TURBO_PER * turboStat
@@ -159,7 +162,6 @@ class Race(
             for (s in lastSeg + 1..segNow) collide(s)
             lastSeg = max(lastSeg, segNow)
         }
-        updateThings(dt)
 
         if (phase == Phase.RACING && prevZ < track.finishSeg * Cfg.SEG && playerZ >= track.finishSeg * Cfg.SEG) {
             // exact finish time, interpolated within the step
@@ -173,12 +175,12 @@ class Race(
     private fun collide(s: Int) {
         val list = track.things[s] ?: return
         for (t in list) {
-            if (t.gone || t.hitT >= 0f) continue
+            if (t.gone) continue
             if (helper && t.easySkip) continue
             if (abs(t.x - x) > t.half + Cfg.CAR_HALF) continue
             when (t.kind) {
                 Thing.STAR -> {
-                    val reach = if (t.air) carH > 120f else carH < 260f
+                    val reach = if (t.air) carH > 90f else carH < 150f
                     if (!reach) continue
                     t.gone = true
                     stars++
@@ -189,12 +191,11 @@ class Race(
                     if (!wasReady && turboReady) ev.onTurboReady()
                 }
                 Thing.CONE -> {
-                    if (carH > 200f) continue
-                    t.hitT = 0f
-                    t.flyDir = if (t.x >= x) 1f else -1f
+                    if (carH > 100f) continue
+                    t.gone = true
                     if (turboT <= 0f) speed *= Cfg.CONE_SLOW
                     bumpT = 0.45f
-                    ev.onCone()
+                    ev.onCone(if (t.x >= x) 1f else -1f)
                 }
                 Thing.PAD -> {
                     if (carH > 0f) continue
@@ -211,17 +212,6 @@ class Race(
         }
     }
 
-    private fun updateThings(dt: Float) {
-        val s0 = max(0, seg - 4)
-        val s1 = min(track.n - 1, seg + 10)
-        for (s in s0..s1) {
-            val list = track.things[s] ?: continue
-            for (t in list) if (t.hitT >= 0f) {
-                t.hitT += dt
-                if (t.hitT > 1.2f) t.gone = true
-            }
-        }
-    }
 
     /** Whether a thing is shown (helper mode hides every other cone). */
     fun shows(t: Thing) = !t.gone && !(helper && t.easySkip)

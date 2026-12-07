@@ -28,6 +28,7 @@ A landscape racing game for young kids with no computer opponents. A glowing toy
 ## Notes
 - Units: the road's half-width is `Cfg.ROAD_W` world units; lateral positions (car, cones) are in road half-widths, so -1..1 is on the road. Speeds are in world units per second; a segment is `Cfg.SEG` long.
 - Stats: top speed = `TOP_BASE + TOP_PER * speed stat` segments/s; stat = vehicle base + upgrade level (0-5).
+- **Medal times** (`Track.targets`) are worked out from each track: a "perfect" Bubble Car run that catches every star and pad. If you change speeds, boosts or placement, the medals follow automatically.
 - **Helper** (default on) weakens the bend push, pulls the car to the middle when no side is held, and hides every other cone (`Thing.easySkip`). Target times are the same with or without it.
 - Saved data goes in the `neon_racers` SharedPreferences file: `coins`, `best_t_0..15`, `best_s_0..15`, `owned` (bitmask), `lvl_0..17` (vehicle × speed/turbo/grip), `paint_0..5`, `vehicle`, `driver`, `helper`, `sound`, `music`.
 - **Reset progress** on the title screen clears coins, best times and stars, bought vehicles and upgrades. Paint, driver, Helper and sound settings stay.

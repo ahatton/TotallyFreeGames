@@ -128,7 +128,7 @@ class Audio(private val ctx: Context) {
         val s = ids[Sfx.ENGINE]
         if (s == 0) return
         if (engineStream == 0) {
-            engineStream = pool.play(s, vol, vol, 0, -1, 0.6f)
+            engineStream = pool.play(s, vol, vol, 2, -1, 0.6f)
             engineRate = 0.6f; engineVol = vol
         }
         val rate = (0.6f + speed * 0.9f).coerceIn(0.5f, 2f)

@@ -53,6 +53,7 @@ class Renderer(private val dp: Float) {
         if (r == null) { c.drawColor(Pal.NAVY); return }
         road.drawSky(c, r.track.world, w, h, r.skyX, g.time)
         road.drawRoad(c, r, w, h, g.time)
+        if (g.state == Game.State.TITLE) { fill.color = Color.argb(90, 4, 6, 18); c.drawRect(0f, 0f, w, h, fill) }
         if (!showCar) return
         val k = road.carScale(w)
         val groundY = road.carScreenY(h)
@@ -92,6 +93,15 @@ class Renderer(private val dp: Float) {
 
     private fun drawConfetti(c: Canvas, g: Game) {
         for (p in g.confetti) {
+            if (p.kind == 1) {
+                val f = p.life / p.max
+                road.cone(c, g.race?.track?.world ?: 0, p.x, p.y, p.size * (1f - 0.5f * f), p.color * p.life * 720f, g.time)
+                continue
+            }
+            if (p.kind == 2) {
+                road.star(c, p.x, p.y, p.size * (1f - p.life / p.max), p.life * 8f)
+                continue
+            }
             fill.color = alpha(p.color, (255 * (1f - p.life / p.max)).toInt())
             val sw = p.size * abs(sin(p.spin))
             rect.set(p.x - sw, p.y - p.size * 0.6f, p.x + sw, p.y + p.size * 0.6f)
@@ -226,8 +236,6 @@ class Renderer(private val dp: Float) {
 
     private fun drawTitle(c: Canvas, g: Game) {
         val h = g.hud
-        fill.color = Color.argb(90, 4, 6, 18)
-        c.drawRect(0f, 0f, g.W, g.H, fill)
         val bounce = sin(g.time * 2.4f) * 3f * dp
         glowText(c, "Neon Racers", g.W / 2, g.H * 0.17f + bounce, min(60f * dp, g.H * 0.13f), Pal.PINK)
         chip(c, g.W / 2 - 8f * dp, g.H * 0.21f, g.coins.toString(), true, Paint.Align.RIGHT)
@@ -625,7 +633,8 @@ class Renderer(private val dp: Float) {
         fill.color = if (ready) Pal.ORANGE else Color.argb(120, 255, 160, 80)
         c.drawCircle(fx, fy + fs * 0.25f, fs * 0.32f, fill)
         small.textSize = 13f * dp
-        c.drawText(if (ready) "TURBO!" else "${r.meter}/${Cfg.STARS_PER_TURBO}", fx, cy + rad * 0.72f, small)
+        val label = when { r.turboT > 0f -> ""; ready -> "TURBO!"; else -> "${r.meter}/${Cfg.STARS_PER_TURBO}" }
+        c.drawText(label, fx, cy + rad * 0.72f, small)
     }
 
     private fun hornButton(c: Canvas, g: Game) {

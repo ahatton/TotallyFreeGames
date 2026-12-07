@@ -26,7 +26,8 @@ Part of the TotallyFreeGames collection: module `games/neonracers`, package `com
 
 - **Hold the left half** of the screen to steer left, **the right half** to steer right. Holding both = straight. Big faint arrow hints on each side for the first races.
 - Accelerating is automatic. No brake.
-- **Turbo button** (bottom-right, above the steering area, big round) and **Horn button** (bottom-left, smaller). Touches on these buttons don't steer.
+- **Turbo button** (bottom-right, big round). It sits where a right thumb steers, so holding it also steers right; it fires the turbo when the meter is full.
+- **Horn button** (top-left, under the star count, away from the steering thumbs).
 - Multi-touch: each pointer is tracked so you can steer with one thumb and press turbo with the other.
 - Pause button top-right; menus use big buttons.
 
@@ -35,7 +36,7 @@ Part of the TotallyFreeGames collection: module `games/neonracers`, package `com
 - Speed rises to the vehicle's top speed over ~3 s. Bends push the car outwards a little in proportion to speed and curve; **grip** reduces that push.
 - **Steering is forgiving:** lateral speed is capped and eases in and out, so a tap moves a little and a hold moves smoothly.
 - **Off-road** (grass/sand/sprinkles beside the road): top speed drops to ~50%, with a bumpy wobble and rumble sound. The road edges glow so it's clear where the road is.
-- **Cones and barrels:** bouncing one sends it tumbling away with a "boing" and drops speed by ~25%. No spin-out, no damage.
+- **Cones and barrels:** bouncing one sends it tumbling off the screen with a "boing" and drops speed by ~25% (not during turbo). No spin-out, no damage.
 - **Easy mode, "Helper" (default on):** the car gently pulls back toward the middle of the road, more strongly near the edges, so letting go still finishes the race. Fewer cones. Helper off = full control, normal cone count. A toggle on the map screen, saved.
 
 ## 5. Vehicles
@@ -81,17 +82,18 @@ Look: **style B, "soft glow toy"** (chosen from animated mockups): rounded paste
 ## 8. Stars, times and coins
 
 - Each race has three target times: **1 star** for finishing (always), **2 stars** for beating the silver time, **3 stars** for beating the gold time.
-- Gold times are set so the starting Bubble Car can't reach them, but a few upgrades or a better vehicle can. Silver is reachable with the Bubble Car and decent driving.
+- Target times come from a "perfect" run of the Bubble Car with no upgrades: driving at top speed and catching every star (turbos) and every boost pad on that track. Gold = 96% of perfect, so it needs an upgrade or two; silver = 106% of perfect, so it needs some stars, pads or turbos (letting go with Helper on gets 1 star).
 - Helper mode doesn't change target times.
 - **Coins per race:** 20 for finishing + 15 per star + 2 per star collected on the road. Replaying old races pays coins too, so she can always earn more.
 - **Best time** saved per race; "NEW BEST!" on the results screen when beaten. The best number of stars is kept (never goes down).
 
 ## 9. Pickups and road features
 
-- **Stars on the road:** glowing yellow stars in lines and arcs that show a good line through bends. Each fills the turbo meter by 1/8 and gives coins at the end. Gentle magnet pull when close.
+- **Stars on the road:** glowing yellow stars in lines that show a good line through bends or sit on a lane. Each fills the turbo meter by 1/8, sparkles when caught, and gives coins at the end. The catch area is generous.
 - **Turbo:** when the meter is full the button glows and pulses. Pressing gives a burst (~+40% speed) for 2 s, more seconds per Turbo level. Flame/sparkle trail, the driver cheers.
 - **Boost pads:** glowing arrows on the road; driving over one gives a short burst (no meter needed).
-- **Ramps:** small glowing ramps; the car hops (shadow stays on the road), "wheee!", soft squash on landing. Stars are sometimes placed in the air above a ramp.
+- **Ramps** (from race 2 of each world): small glowing ramps in the middle of the road; the car hops (shadow stays on the road), "wheee!", soft squash on landing, and can hop over cones. Three stars float in the air after every ramp.
+- Pads and ramps are placed on straight bits of road: every race has about 4-8 pads, and races 2-4 have about 2-6 ramps.
 
 ## 10. Screens & HUD
 

@@ -131,6 +131,7 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Rac
     fun setScreen(w: Int, h: Int, density: Float, insetL: Float, insetR: Float) {
         W = w.toFloat(); H = h.toFloat(); dp = density
         hud.layout(W, H, dp, insetL, insetR)
+        if (state == State.RESULTS) hud.layoutResults(nextRaceIdx() >= 0)
     }
 
     private fun newDemo() {
@@ -167,7 +168,7 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Rac
             }
             State.PAUSED -> {}
         }
-        updateConfetti(dt)
+        if (state != State.PAUSED) updateConfetti(dt)
     }
 
     private fun steerNow(): Int {
@@ -182,8 +183,8 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Rac
             val p = it.next()
             p.life += dt
             if (p.life > p.max) { it.remove(); continue }
-            p.vy += 500f * dp * dt
-            p.vx *= 0.99f
+            p.vy += (if (p.kind == 1) 2.2f * H else if (p.kind == 2) 0f else 500f * dp) * dt
+            p.vx *= if (p.kind == 2) 0.9f else 0.99f
             p.x += p.vx * dt; p.y += p.vy * dt
             p.spin += dt * 8f
         }
@@ -225,6 +226,7 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Rac
         val r = race ?: return
         state = State.RESULTS
         resT = 0f
+        hud.layoutResults(nextRaceIdx() >= 0)
         audio.engineOff()
         val t = r.time
         resTime = t
@@ -251,6 +253,7 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Rac
             }
         }
         save()
+        hud.layoutResults(nextRaceIdx() >= 0)
         if (resMsg.isNotEmpty()) audio.play(Sfx.UNLOCK)
     }
 
@@ -264,8 +267,36 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Rac
     override fun onBeep(go: Boolean) {
         if (go) { audio.play(Sfx.GO); goT = 0f } else audio.play(Sfx.BEEP)
     }
-    override fun onStar(streak: Int) = audio.play(Sfx.STAR, 0.7f, 1f + min(streak, 8) * 0.05f)
-    override fun onCone() = audio.play(Sfx.BOING, 0.8f)
+    override fun onStar(streak: Int) {
+        audio.play(Sfx.STAR, 0.7f, 1f + min(streak, 8) * 0.05f)
+        for (i in 0 until 7) {
+            val p = Particle()
+            p.kind = 2
+            p.x = W / 2f + (rng.nextFloat() - 0.5f) * W * 0.12f
+            p.y = H * 0.62f
+            val a = rng.nextFloat() * 6.283f
+            val s = (150f + rng.nextFloat() * 250f) * dp
+            p.vx = kotlin.math.cos(a) * s; p.vy = kotlin.math.sin(a) * s - 200f * dp
+            p.max = 0.55f
+            p.size = (10f + rng.nextFloat() * 10f) * dp
+            p.color = Pal.GOLD
+            confetti.add(p)
+        }
+    }
+    override fun onCone(dir: Float) {
+        audio.play(Sfx.BOING, 0.8f)
+        // the cone tumbles off the road, away from the car
+        val p = Particle()
+        p.kind = 1
+        p.x = W / 2f + dir * W * 0.06f; p.y = H * 0.82f
+        p.vx = dir * W * (0.45f + rng.nextFloat() * 0.25f)
+        p.vy = -H * (1.1f + rng.nextFloat() * 0.3f)
+        p.max = 1.1f
+        p.size = H * 0.16f / 260f // pixels per world unit for Road.cone
+        p.spin = 0f
+        p.color = dir.toInt()
+        confetti.add(p)
+    }
     override fun onPad() = audio.play(Sfx.PAD, 0.8f)
     override fun onRamp() = audio.play(Sfx.WHEE, 0.8f)
     override fun onLand() = audio.play(Sfx.LAND, 0.7f)
@@ -278,7 +309,7 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Rac
     private val quiet = object : RaceEvents {
         override fun onBeep(go: Boolean) {}
         override fun onStar(streak: Int) {}
-        override fun onCone() {}
+        override fun onCone(dir: Float) {}
         override fun onPad() {}
         override fun onRamp() {}
         override fun onLand() {}
@@ -412,8 +443,9 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Rac
         val r = race ?: return
         if (hud.inRect(hud.pause, x, y, 16f * dp)) { roles[id] = 2; pauseGame(); return }
         if (hud.inRect(hud.turbo, x, y, 6f * dp)) {
-            roles[id] = 2
-            if (!r.pressTurbo()) nudge(-2)
+            // it sits where a right thumb steers, so it steers right too
+            roles[id] = 1
+            if (!r.pressTurbo() && r.phase == Race.Phase.RACING) { nudgeId = -2; nudgeT = 0f }
             return
         }
         if (hud.inRect(hud.horn, x, y, 6f * dp)) { roles[id] = 2; honk(vehicle); return }
@@ -495,4 +527,5 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Rac
         load()
         newDemo()
     }
+
 }

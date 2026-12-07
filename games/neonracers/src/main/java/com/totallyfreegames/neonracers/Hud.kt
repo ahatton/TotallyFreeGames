@@ -143,8 +143,9 @@ class Hud {
         pause.set(right - ps, top, right, top + ps)
         val tr = min(h * 0.26f, 120f * dp)
         turbo.set(right - tr, h - tr - 18f * dp, right, h - 18f * dp)
-        val hr = min(h * 0.17f, 78f * dp)
-        horn.set(left, h - hr - 18f * dp, left + hr, h - 18f * dp)
+        // horn top-left, under the star count, away from the steering thumbs
+        val hr = min(h * 0.15f, 66f * dp)
+        horn.set(left, top + 52f * dp, left + hr, top + 52f * dp + hr)
 
         // --- Pause
         val bw = min(320f * dp, w * 0.4f)
@@ -160,12 +161,19 @@ class Hud {
         // --- Results
         val pw = min(w * 0.7f, 760f * dp)
         resultPanel.set(w / 2 - pw / 2, h * 0.08f, w / 2 + pw / 2, h * 0.94f)
+        layoutResults(true)
+    }
+
+    /** Results buttons in a row, centred; "Next race" only when there is one. */
+    fun layoutResults(hasNext: Boolean) {
+        val pw = resultPanel.width()
         val rbH = min(58f * dp, h * 0.12f)
         val rbGap = 12f * dp
         val rbW = (pw - 40f * dp - rbGap * 3) / 4f
         val rbY = resultPanel.bottom - rbH - 18f * dp
-        val rx0 = resultPanel.left + 20f * dp
-        val order = arrayOf(resNext, resAgain, resGarage, resMap)
+        val order = if (hasNext) arrayOf(resNext, resAgain, resGarage, resMap) else arrayOf(resAgain, resGarage, resMap)
+        val rowW = order.size * rbW + (order.size - 1) * rbGap
+        val rx0 = resultPanel.centerX() - rowW / 2f
         for (i in order.indices) order[i].r.set(rx0 + i * (rbW + rbGap), rbY, rx0 + i * (rbW + rbGap) + rbW, rbY + rbH)
     }
 

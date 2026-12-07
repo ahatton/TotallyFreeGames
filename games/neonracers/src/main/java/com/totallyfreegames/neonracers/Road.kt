@@ -332,19 +332,10 @@ class Road {
             val tx = X + th.x * W
             when (th.kind) {
                 Thing.STAR -> {
-                    val lift = (if (th.air) 380f else 120f) + sin(t * 4f + i) * 30f
+                    val lift = (if (th.air) 200f else 120f) + sin(t * 4f + i) * 30f
                     star(c, tx, Y - lift * k, 110f * k, t + i)
                 }
-                Thing.CONE -> {
-                    var cx = tx; var cy = Y; var rot = 0f
-                    if (th.hitT >= 0f) {
-                        val f = th.hitT
-                        cx += th.flyDir * f * 900f * k
-                        cy -= (f * 1100f - f * f * 700f) * k
-                        rot = th.flyDir * f * 540f
-                    }
-                    cone(c, tr.world, cx, cy, k, rot, t)
-                }
+                Thing.CONE -> cone(c, tr.world, tx, Y, k, 0f, t)
                 Thing.PAD -> if (n + 1 < N) pad(c, n, th.x, th.half, t)
                 Thing.RAMP -> if (n + 1 < N) ramp(c, n, th.x, th.half, t)
             }
@@ -370,7 +361,7 @@ class Road {
         c.drawCircle(x - rr * 0.12f, y - rr * 0.12f, rr * 0.16f, fill)
     }
 
-    private fun cone(c: Canvas, world: Int, x: Float, y: Float, k: Float, rot: Float, t: Float) {
+    fun cone(c: Canvas, world: Int, x: Float, y: Float, k: Float, rot: Float, t: Float) {
         c.save()
         c.rotate(rot, x, y - 120f * k)
         when (world) {

@@ -60,7 +60,7 @@ object Cfg {
 
     // Ramp hop (world units, seconds).
     const val HOP_G = 4000f
-    const val HOP_V = 1800f
+    const val HOP_V = 1270f
 
     const val COUNTDOWN = 3f
     const val FINISH_ROLL = 2.6f
