@@ -57,6 +57,12 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         private set
     var newBest = false
         private set
+    /** The "Reset all progress?" box is open on the title screen. */
+    var confirmReset = false
+        private set
+    /** Seconds left to show "Progress reset". */
+    var resetMsgT = 0f
+        private set
     var soundOn = prefs.getBoolean("sound", true)
         private set
     /** Index into Difficulty.LEVELS. Default Normal. */
@@ -210,7 +216,10 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
             State.PAUSED -> resume()
             State.DEAD -> toTitle()
             State.CUSTOMIZE -> state = State.TITLE
-            State.TITLE -> return false
+            State.TITLE -> {
+                if (!confirmReset) return false
+                confirmReset = false
+            }
         }
         return true
     }
@@ -258,6 +267,20 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         when (state) {
             State.CUSTOMIZE -> if (custom.tap(x, y)) state = State.TITLE
             State.TITLE -> {
+                if (confirmReset) {
+                    // only the two box buttons work while it's open
+                    when (hud.hit(hud.confirmBtns, x, y)) {
+                        Hud.B_KEEP -> { audio.play(Sfx.CLICK); confirmReset = false }
+                        Hud.B_DO_RESET -> resetProgress()
+                    }
+                    return
+                }
+                if (hud.resetBtn.r.contains(x, y)) {
+                    audio.play(Sfx.CLICK)
+                    confirmReset = true
+                    resetMsgT = 0f
+                    return
+                }
                 if (hud.customBtn.r.contains(x, y)) {
                     audio.play(Sfx.CLICK)
                     custom.open()
@@ -298,6 +321,15 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         }
     }
 
+    /** Wipes progress (the best length). Keeps settings and looks: sound, difficulty and the snake's skin. */
+    private fun resetProgress() {
+        best = 0
+        prefs.edit().remove("best").apply()
+        confirmReset = false
+        resetMsgT = 2.5f
+        audio.play(Sfx.BIG)
+    }
+
     private fun toggleSound() {
         soundOn = !soundOn
         audio.enabled = soundOn
@@ -330,6 +362,7 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
 
     fun update(dt: Float) {
         time += dt
+        if (resetMsgT > 0f) resetMsgT -= dt
         if (state == State.PAUSED) return
         if (eatSoundCd > 0f) eatSoundCd -= dt
         if (state == State.DEAD) deadTimer += dt

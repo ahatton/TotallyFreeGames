@@ -113,6 +113,7 @@ Values live in one `Difficulty` table so they're easy to tune.
 ## 12. Screens & HUD
 
 - **Title:** game title, the cat running in place, big **Play** button, difficulty selector (Kitten / Cat / Tiger), **Dress up**, **Games** (back to picker), sound toggle, best score for the selected difficulty.
+- **Reset progress** (small button, bottom-left of the title screen, under the ground line) opens an are-you-sure box: "No, keep it" / "Yes, reset". Yes sets every best score and the lifetime fish back to 0, so earned hats lock again (an earned hat being worn comes off). Sound, music, difficulty and colour are kept. While the box is open, only its two buttons work; back closes it.
 - **HUD:** hearts (top-left; in Kitten, the nap-bed progress bar replaces them), fish count with fish icon (top-centre), distance, power-up timer ring, pause button (top-right).
 - **Pause:** Resume, Restart, Home, sound and music toggles.
 - Back button: from game → pause; from pause/title → previous screen; from title → picker.

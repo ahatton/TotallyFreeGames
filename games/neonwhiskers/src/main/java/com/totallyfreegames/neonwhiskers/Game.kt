@@ -50,6 +50,14 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
         private set
     fun best(d: Int = difficulty) = prefs.getInt("best_$d", 0)
 
+    // ---- reset progress
+    /** The "Reset all progress?" box is open on the title screen. */
+    var confirmReset = false
+        private set
+    /** Seconds left to show "Progress reset". */
+    var resetMsgT = 0f
+        private set
+
     // ---- dress up
     var dressTab = 0
         private set
@@ -147,6 +155,7 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
     fun update(dt: Float) {
         time += dt
         if (lockedT > 0f) lockedT -= dt
+        if (resetMsgT > 0f) resetMsgT -= dt
         blinkT -= dt
         if (blinkT < -0.12f) blinkT = 2f + (time * 7.13f % 3f)
         when (state) {
@@ -493,6 +502,18 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
     private val titleBtns get() = arrayOf(hud.games, hud.sound, hud.music, hud.diffs[0], hud.diffs[1], hud.diffs[2], hud.play, hud.dress)
 
     private fun titleTap(x: Float, y: Float) {
+        if (confirmReset) {
+            // only the two box buttons work while it's open
+            when (hud.hit(hud.confirmBtns, x, y)) {
+                Hud.B_KEEP -> { click(); confirmReset = false }
+                Hud.B_DO_RESET -> resetProgress()
+            }
+            return
+        }
+        if (hud.hit(arrayOf(hud.reset), x, y) == Hud.B_RESET) {
+            click(); confirmReset = true; resetMsgT = 0f
+            return
+        }
         when (val b = hud.hit(titleBtns, x, y)) {
             Hud.B_GAMES -> { click(); onExit?.invoke() }
             Hud.B_SOUND -> toggleSound()
@@ -505,6 +526,21 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
                 prefs.edit().putInt("difficulty", difficulty).apply()
             }
         }
+    }
+
+    /**
+     * Wipes progress: best scores and lifetime fish (so earned hats lock again). Keeps settings and looks:
+     * sound, music, difficulty and colour. An earned hat comes off, since it's locked again.
+     */
+    private fun resetProgress() {
+        fishTotal = 0
+        if (!Hats.unlocked(hat, fishTotal)) hat = 0
+        val e = prefs.edit().putInt("fish_total", 0).putInt("hat", hat)
+        for (d in Difficulty.LEVELS.indices) e.remove("best_$d")
+        e.apply()
+        confirmReset = false
+        resetMsgT = 2.5f
+        audio.play(Sfx.POP)
     }
 
     private fun dressTap(x: Float, y: Float) {
@@ -557,7 +593,10 @@ class Game(private val prefs: SharedPreferences, val audio: Audio) {
     /** Returns true if handled (otherwise the Activity closes). */
     fun onBack(): Boolean {
         when (state) {
-            State.TITLE -> return false
+            State.TITLE -> {
+                if (!confirmReset) return false
+                confirmReset = false
+            }
             State.PLAYING -> pauseGame()
             State.PAUSED -> state = State.PLAYING
             State.DRESSUP, State.RESULTS -> state = State.TITLE

@@ -30,5 +30,6 @@ A landscape snake game: steer a glowing snake around an endless neon world, eat 
 - Saved data goes in the `neon_noodle` SharedPreferences file: best score, sound, difficulty (`difficulty_v2`) and skin.
 - **Very easy** is for young kids: the player can't die. Keep it gentle when changing combat or NPC rules.
 - **Phone tap points** (landscape, 2244x1008):
-  - Title screen: Customise (1975, 90), Games (340, 90), Difficulty (about 870, 890).
+  - Title screen: Customise (1975, 90), Games (340, 90), Difficulty (about 870, 890), Reset progress (2008, 895).
+  - Reset box: No, keep it (810, 685), Yes, reset (1434, 685).
   - In game: pause (2145, 95), boost (2020, 790).

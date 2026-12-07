@@ -18,6 +18,9 @@ class Hud {
     val diffs = Array(3) { Btn(B_DIFF0 + it, Difficulty.LEVELS[it].name, Difficulty.LEVELS[it].sub) }
     val play = Btn(B_PLAY, "Play")
     val dress = Btn(B_DRESS, "Dress up")
+    /** Small "Reset progress" button on the title screen; it opens an are-you-sure box. */
+    val reset = Btn(B_RESET, "Reset progress")
+    val confirmBtns = arrayOf(Btn(B_KEEP, "No, keep it"), Btn(B_DO_RESET, "Yes, reset"))
     var titleCatX = 0f; var titleCatFeet = 0f; var titleCatSize = 0f
 
     // In game
@@ -67,6 +70,15 @@ class Hud {
         val dressTop = playTop + playH + h * 0.04f
         val dressH = min(h * 0.12f, 60f * dp)
         dress.r.set(colX - colW * 0.3f, dressTop, colX + colW * 0.3f, dressTop + dressH)
+
+        // reset: bottom-left, on the dark strip under the ground line
+        reset.r.set(left, h - 52f * dp, left + 170f * dp, h - 12f * dp)
+        // are-you-sure box: two buttons side by side
+        val cw = min(240f * dp, w * 0.26f)
+        val ch = min(60f * dp, h * 0.12f)
+        val cy = h * 0.66f
+        confirmBtns[0].r.set(w / 2 - 12f * dp - cw, cy, w / 2 - 12f * dp, cy + ch)
+        confirmBtns[1].r.set(w / 2 + 12f * dp, cy, w / 2 + 12f * dp + cw, cy + ch)
 
         // --- In game
         val ps = 52f * dp
@@ -133,6 +145,9 @@ class Hud {
         const val B_DIFF0 = 10 // 10..12
         const val B_PLAY = 20
         const val B_DRESS = 21
+        const val B_RESET = 22
+        const val B_KEEP = 23
+        const val B_DO_RESET = 24
         const val B_RESUME = 30
         const val B_RESTART = 31
         const val B_HOME = 32

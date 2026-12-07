@@ -340,6 +340,29 @@ class Renderer(private val dp: Float) {
         button(c, hud.play, Pal.PINK, filled = true, size = 34f * dp)
         c.restore()
         button(c, hud.dress, Pal.LILAC, size = 20f * dp)
+        button(c, hud.reset, Color.argb(150, 200, 200, 230), size = 15f * dp)
+
+        if (g.resetMsgT > 0f) {
+            text.alpha = (min(1f, g.resetMsgT) * 255).toInt()
+            glowText(c, "Progress reset", hud.titleCatX, g.H * 0.22f, 22f * dp, Pal.MINT)
+            text.alpha = 255
+        }
+        if (g.confirmReset) drawConfirmReset(c, g)
+    }
+
+    /** The are-you-sure box for resetting progress. */
+    private fun drawConfirmReset(c: Canvas, g: Game) {
+        dim.alpha = 245
+        c.drawRect(0f, 0f, g.W, g.H, dim)
+        dim.alpha = 165
+        val cx = g.W / 2f
+        glowText(c, "Reset all progress?", cx, g.H * 0.27f, min(44f * dp, g.H * 0.09f), Pal.HEART)
+        small.textSize = 19f * dp
+        c.drawText("Best scores and fish go back to 0,", cx, g.H * 0.41f, small)
+        c.drawText("and the hats you earned lock again.", cx, g.H * 0.41f + 28f * dp, small)
+        c.drawText("This can't be undone.", cx, g.H * 0.41f + 62f * dp, small)
+        button(c, g.hud.confirmBtns[0], Pal.MINT, filled = true, size = 22f * dp)
+        button(c, g.hud.confirmBtns[1], Pal.HEART, size = 22f * dp)
     }
 
     private fun drawPause(c: Canvas, g: Game) {

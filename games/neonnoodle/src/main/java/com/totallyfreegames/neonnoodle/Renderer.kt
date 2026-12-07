@@ -460,6 +460,15 @@ class Renderer(private val density: Float) {
                 for (b in hud.titleBtns) drawButton(c, b)
                 drawButton(c, hud.gamesBtn)
                 drawButton(c, hud.customBtn)
+                btnText.textSize = 14f * d
+                drawButton(c, hud.resetBtn)
+                btnText.textSize = 17f * d
+                if (g.resetMsgT > 0f) {
+                    centerText.alpha = (min(1f, g.resetMsgT) * 255).toInt()
+                    c.drawText("Progress reset", w / 2f, h * 0.38f + 82f * d, centerText)
+                    centerText.alpha = 255
+                }
+                if (g.confirmReset) drawConfirmReset(c, g, w, h)
             }
             Game.State.PAUSED -> {
                 c.drawRect(0f, 0f, w, h, dimPaint)
@@ -484,6 +493,24 @@ class Renderer(private val density: Float) {
             }
             Game.State.PLAYING, Game.State.CUSTOMIZE -> {}
         }
+    }
+
+    /** The are-you-sure box for resetting progress. */
+    private fun drawConfirmReset(c: Canvas, g: Game, w: Float, h: Float) {
+        val d = density
+        dimPaint.alpha = 245
+        c.drawRect(0f, 0f, w, h, dimPaint)
+        dimPaint.alpha = 150
+        drawGlowTitle(c, "RESET PROGRESS?", w / 2f, h * 0.3f, resetRed, 44f * d)
+        centerText.alpha = 220
+        c.drawText("Your best length will go back to 0.", w / 2f, h * 0.3f + 48f * d, centerText)
+        c.drawText("This can't be undone.", w / 2f, h * 0.3f + 78f * d, centerText)
+        centerText.alpha = 255
+        drawButton(c, g.hud.confirmBtns[0])
+        btnEdge.color = resetRed; btnEdge.setShadowLayer(6f * d, 0f, 0f, resetRed)
+        drawButton(c, g.hud.confirmBtns[1])
+        val cyan = Palette.COLORS[Palette.CYAN]
+        btnEdge.color = cyan; btnEdge.setShadowLayer(6f * d, 0f, 0f, cyan)
     }
 
     private fun drawBoostButton(c: Canvas, g: Game) {
@@ -527,4 +554,6 @@ class Renderer(private val density: Float) {
         bolt.transform(boltMatrix, scaledBolt)
         c.drawPath(scaledBolt, boostBolt)
     }
+
+    private val resetRed = Color.rgb(255, 79, 122)
 }

@@ -29,4 +29,6 @@ A landscape endless runner for young kids: a soft glowing plush cat runs through
 ## Notes
 - Saved data goes in the `neon_whiskers` SharedPreferences file: `best_0..2` (per difficulty), `fish_total`, `difficulty`, `colour`, `hat`, `sound`, `music`.
 - **Kitten** is the default and is for young kids: bumps only wobble the cat. Keep it gentle.
+- **Reset progress** on the title screen (`Game.resetProgress`) clears `best_0..2` and `fish_total` after an are-you-sure box.
+- **Phone tap points** (landscape, 2244x1008): title Play (1525, 630), Dress up (1525, 815), Kitten/Cat/Tiger (1143 / 1525 / 1907, 412), Reset progress (275, 924); reset box No (825, 725), Yes (1418, 725); in game pause (2140, 95); pause menu Resume/Restart/Home at x 1122, y 312 / 435 / 557.
 - Lifetime fish are saved when a run ends, when leaving it from the pause menu, and when the app goes to the background.

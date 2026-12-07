@@ -108,6 +108,7 @@ Size comparison uses **length (mass)**.
 - Boost button with cooldown ring (bottom-right).
 - Pause button (top-right) → pause overlay with resume / restart / sound on/off.
 - Title screen: game title, best score, "Tap to play", sound toggle.
+- **Reset progress** (small button, bottom-right of the title screen) opens an are-you-sure box: "No, keep it" / "Yes, reset". Yes sets the best length back to 0. Settings and the snake's look are kept. While the box is open, only its two buttons work; back closes it.
 
 ## 11. Graphics — neon glow
 

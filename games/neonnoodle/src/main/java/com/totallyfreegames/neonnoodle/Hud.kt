@@ -28,7 +28,11 @@ class Hud {
     val gamesBtn = Btn(B_GAMES)
     /** Top-right "Customise" button on the title screen. */
     val customBtn = Btn(B_CUSTOM)
-    private val all = arrayOf(titleBtns, pauseBtns, deadBtns, arrayOf(gamesBtn, customBtn))
+    /** Small bottom-right "Reset progress" button on the title screen; it opens an are-you-sure box. */
+    val resetBtn = Btn(B_RESET)
+    /** The are-you-sure box's two buttons. */
+    val confirmBtns = arrayOf(Btn(B_KEEP), Btn(B_DO_RESET))
+    private val all = arrayOf(titleBtns, pauseBtns, deadBtns, arrayOf(gamesBtn, customBtn, resetBtn), confirmBtns)
 
     init {
         setLabel(B_RESUME, "Resume")
@@ -37,6 +41,9 @@ class Hud {
         setLabel(B_AGAIN, "Play again")
         setLabel(B_GAMES, "‹  Games")
         setLabel(B_CUSTOM, "Customise snake")
+        setLabel(B_RESET, "Reset progress")
+        setLabel(B_KEEP, "No, keep it")
+        setLabel(B_DO_RESET, "Yes, reset")
     }
 
     fun setLabel(id: Int, label: String) {
@@ -66,6 +73,14 @@ class Hud {
 
         gamesBtn.r.set(insetL + 20f * dp, 18f * dp, insetL + 20f * dp + 130f * dp, 18f * dp + 44f * dp)
         customBtn.r.set(w - insetR - 20f * dp - 200f * dp, 18f * dp, w - insetR - 20f * dp, 18f * dp + 44f * dp)
+
+        // Reset: small, bottom-right, clear of the title row
+        resetBtn.r.set(w - insetR - 20f * dp - 170f * dp, ty + th - 40f * dp, w - insetR - 20f * dp, ty + th)
+        // Are-you-sure box: row of two
+        val cw = 220f * dp
+        val cy = h * 0.62f
+        confirmBtns[0].r.set(w / 2 - gap / 2 - cw, cy, w / 2 - gap / 2, cy + th)
+        confirmBtns[1].r.set(w / 2 + gap / 2, cy, w / 2 + gap / 2 + cw, cy + th)
 
         // Pause: centred column
         val bw = 280f * dp
@@ -111,5 +126,8 @@ class Hud {
         const val B_DIFF = 7
         const val B_GAMES = 8
         const val B_CUSTOM = 9
+        const val B_RESET = 10
+        const val B_KEEP = 11
+        const val B_DO_RESET = 12
     }
 }
