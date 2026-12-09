@@ -43,6 +43,12 @@ Use the `new-game` skill (`.claude/skills/new-game/SKILL.md`) for the full workf
 ## Build and test
 
 - Build with `./gradlew assembleDebug`. The APK is at `app/build/outputs/apk/debug/app-debug.apk`.
+- **Release builds for sharing** (`./gradlew assembleRelease`, APK at `app/build/outputs/apk/release/app-release.apk`):
+  - They are signed with the user's own key. `keystore.properties` at the repo root (gitignored) points to the keystore and holds its passwords. Never commit either file or print the passwords.
+  - Without `keystore.properties` the release APK comes out unsigned. Never fall back to the debug key: friends' installed copies only accept updates signed with the release key.
+  - Raise `versionCode` (and `versionName`) in `app/build.gradle.kts` for every shared release.
+  - Debug and release builds have different signatures, so one can't install over the other. Uninstall first; that wipes saved scores.
+  - Friends download from GitHub Releases on `ahatton/TotallyFreeGames` (public).
 - **Environment:**
   - Windows; the Android SDK is at `%LOCALAPPDATA%\Android\Sdk` (no ANDROID_HOME set).
   - `local.properties` is gitignored and uses forward slashes: `sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk`.
