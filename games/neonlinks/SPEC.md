@@ -22,6 +22,7 @@ Part of TotallyFreeGames: native Kotlin, `Canvas` on a `SurfaceView`, no assets,
 
 - **Start a line:** touch a node, or the loose end of a line that's already drawn.
   - Touching a node that already has a line clears that line and starts again from this node.
+  - A plain tap (no drag) on a node or line changes nothing, so a stray touch can't wipe a line; the change happens once the finger moves to another square.
   - Touching the middle of a line cuts it back to that square and carries on drawing from there.
 - **Drag:** the line follows the finger square by square (up/down/left/right only). A fast diagonal drag fills in the steps between.
 - **Blocked:** the line can't enter a square used by another colour's line, or any node except its own partner. The finger can keep moving, but the line stops at the last allowed square.
@@ -74,7 +75,7 @@ Picked from the "Colours" screen, saved. Each theme is a set of 9 easy-to-tell-a
 
 - **Neon** (default): pink, green, cyan, yellow, orange, purple, red, blue, white.
 - **Candy:** softer pastel brights on a deep purple background.
-- **Ocean:** blues, teals, coral and sand on deep blue.
+- **Ocean:** aqua, blue, sea green, kelp green, coral, sunny yellow and more on deep blue.
 - **Jungle:** greens, yellow, orange, red and brown-gold on dark green.
 
 Colours within a theme must stay clearly different from each other.

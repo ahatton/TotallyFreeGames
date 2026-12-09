@@ -21,8 +21,8 @@ object Themes {
         ),
         Theme(
             "Ocean", c(0xFF06142E), c(0xFF183A66), intArrayOf(
-                c(0xFF2EE6FF), c(0xFFFF7A5C), c(0xFFF2D28A), c(0xFF3DFFB8), c(0xFF3D7BFF),
-                c(0xFFB98CFF), c(0xFFFF4FA0), c(0xFFFFC23D), c(0xFFFFFFFF)
+                c(0xFF2EE6FF), c(0xFFFF7A5C), c(0xFFFFE03D), c(0xFF3DFFB8), c(0xFF3D7BFF),
+                c(0xFFB98CFF), c(0xFFFF4FA0), c(0xFF9BE15A), c(0xFFFFFFFF)
             )
         ),
         Theme(

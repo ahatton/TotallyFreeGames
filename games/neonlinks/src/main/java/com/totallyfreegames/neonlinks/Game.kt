@@ -157,7 +157,8 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) {
         if (cur.startsWith(head)) b.decode(cur.substring(head.length))
         board = b
         solvedAt = -1f
-        fillMode = false
+        // a saved board that is already solved was left while going for the bonus star
+        fillMode = b.solved()
         joinTime.fill(-10f)
         hintColour = -1
         particles.clear()

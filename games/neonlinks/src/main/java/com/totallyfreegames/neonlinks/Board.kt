@@ -15,6 +15,9 @@ class Board(val puzzle: Puzzle) {
         private set
     private val undo = ArrayList<Array<IntArray>>()
     private var strokeStart: Array<IntArray>? = null
+    /** Cell the finger went down on, and whether it has since moved to another cell. */
+    private var downCell = -1
+    private var moved = false
 
     /** Things that happened during the last call, for sound and effects. */
     var joinedNow = -1
@@ -40,6 +43,8 @@ class Board(val puzzle: Puzzle) {
     fun touchDown(cell: Int): Boolean {
         clearEvents()
         strokeStart = snapshot()
+        downCell = cell
+        moved = false
         val nc = puzzle.node[cell]
         if (nc >= 0) {
             setPath(nc, listOf(cell))
@@ -63,6 +68,7 @@ class Board(val puzzle: Puzzle) {
         clearEvents()
         val c = active
         if (c < 0) return
+        if (target != downCell) moved = true
         val p = paths[c]
         val back = p.indexOf(target)
         if (back >= 0) {
@@ -103,7 +109,9 @@ class Board(val puzzle: Puzzle) {
     /** Finger lifted: the stroke becomes one undo step if anything changed. */
     fun touchUp() {
         val start = strokeStart
-        if (start != null && !same(start, snapshot())) pushUndo(start)
+        // a tap (no drag) on a node or line leaves it as it was, so a stray touch can't wipe a line
+        if (start != null && !moved) restore(start)
+        else if (start != null && !same(start, snapshot())) pushUndo(start)
         strokeStart = null
         active = -1
         // a line of just its own node is no line at all
@@ -175,6 +183,20 @@ class Board(val puzzle: Puzzle) {
 
     // ---- saving ----
 
+    /** A saved line must start on its own node, step between neighbours, avoid used squares and other nodes, and end at its partner if it reaches it. */
+    private fun validPath(c: Int, cells: List<Int>): Boolean {
+        if (cells.isEmpty()) return true
+        if (puzzle.node[cells[0]] != c) return false
+        val seen = HashSet<Int>()
+        for ((i, cell) in cells.withIndex()) {
+            if (cell !in owner.indices || owner[cell] >= 0 || !seen.add(cell)) return false
+            if (i > 0 && !Puzzle.adjacent(n, cells[i - 1], cell)) return false
+            val nc = puzzle.node[cell]
+            if (i > 0 && nc >= 0 && (nc != c || i != cells.size - 1)) return false
+        }
+        return true
+    }
+
     /** "1,2,3;4,5;;" — one list of cells per colour. */
     fun encode(): String = paths.joinToString(";") { it.joinToString(",") }
 
@@ -183,8 +205,7 @@ class Board(val puzzle: Puzzle) {
         if (parts.size != paths.size) return
         for (c in paths.indices) {
             val cells = if (parts[c].isEmpty()) emptyList() else parts[c].split(",").mapNotNull { it.toIntOrNull() }
-            if (cells.any { it !in owner.indices || owner[it] >= 0 }) continue
-            if (cells.isNotEmpty() && puzzle.node[cells[0]] != c) continue
+            if (!validPath(c, cells)) continue
             setPath(c, cells)
         }
     }

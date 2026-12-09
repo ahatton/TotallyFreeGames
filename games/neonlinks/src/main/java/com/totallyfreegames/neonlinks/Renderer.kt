@@ -25,8 +25,13 @@ class Renderer(private val dp: Float) {
     private val joined = BooleanArray(9)
     private val age = FloatArray(9)
 
+    /** Panel colour for the current theme: its background, a little lighter. */
+    private var surface = Color.rgb(14, 20, 48)
+    private fun surface(alpha: Int) = withAlpha(surface, alpha)
+
     fun draw(c: Canvas, g: Game) {
         val th = Themes.ALL[g.theme]
+        surface = BoardArt.blend(th.bg, Color.WHITE, 0.05f)
         c.drawColor(th.bg)
         drawDots(c, g, th)
         when (g.screen) {
@@ -72,7 +77,7 @@ class Renderer(private val dp: Float) {
         tmp.set(b.r)
         if (pressed) tmp.inset(3f * dp, 3f * dp)
         val r = min(tmp.height() * 0.3f, 22f * dp)
-        fill.color = Color.argb(alphaFill, 14, 20, 48)
+        fill.color = surface(alphaFill)
         c.drawRoundRect(tmp, r, r, fill)
         line.color = color; line.strokeWidth = 2.5f * dp
         line.setShadowLayer(9f * dp, 0f, 0f, color)
@@ -109,7 +114,7 @@ class Renderer(private val dp: Float) {
         val b = g.soundBtn
         val col = if (g.soundOn) Themes.CYAN else Color.argb(120, 255, 255, 255)
         val cx = b.r.centerX(); val cy = b.r.centerY(); val r = b.r.width() / 2f
-        fill.color = Color.argb(160, 14, 20, 48)
+        fill.color = surface(160)
         c.drawCircle(cx, cy, r, fill)
         line.color = col; line.strokeWidth = 2.5f * dp
         c.drawCircle(cx, cy, r, line)
@@ -191,7 +196,7 @@ class Renderer(private val dp: Float) {
                 starShape(c, b.r.centerX() + sr * 1.2f, b.r.bottom - sr * 1.7f, sr, st >= 2)
             } else {
                 val r = 16f * dp
-                fill.color = Color.argb(120, 14, 20, 48)
+                fill.color = surface(120)
                 c.drawRoundRect(b.r, r, r, fill)
                 line.color = Color.argb(60, 255, 255, 255); line.strokeWidth = 2f * dp
                 c.drawRoundRect(b.r, r, r, line)
@@ -345,7 +350,7 @@ class Renderer(private val dp: Float) {
         val cx = g.w / 2f
         val boxTop = g.h * 0.5f - 190f * dp
         tmp.set(cx - 180f * dp, boxTop, cx + 180f * dp, g.levelsBtn.r.bottom + 24f * dp)
-        fill.color = Color.argb((235 * k).toInt(), 12, 18, 44)
+        fill.color = surface((235 * k).toInt())
         c.drawRoundRect(tmp, 28f * dp, 28f * dp, fill)
         val accent = g.colours()[g.pack]
         line.color = accent; line.strokeWidth = 3f * dp
@@ -379,7 +384,7 @@ class Renderer(private val dp: Float) {
         c.drawRect(0f, 0f, g.w, g.h, fill)
         val cx = g.w / 2f
         tmp.set(cx - 175f * dp, g.h / 2f - 130f * dp, cx + 175f * dp, g.h / 2f + 112f * dp)
-        fill.color = Color.rgb(14, 20, 48)
+        fill.color = surface(255)
         c.drawRoundRect(tmp, 24f * dp, 24f * dp, fill)
         line.color = Themes.PINK; line.strokeWidth = 3f * dp
         c.drawRoundRect(tmp, 24f * dp, 24f * dp, line)
