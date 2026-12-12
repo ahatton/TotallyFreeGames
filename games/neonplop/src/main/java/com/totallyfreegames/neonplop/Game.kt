@@ -106,6 +106,9 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Wor
     var palWiggleT = -10f
     var lockShakeT = -10f
     var lockShakeIdx = -1
+    /** A hint on the level map after tapping a locked level. */
+    var mapMsg = ""
+    var mapMsgT = -10f
     var confirmReset = false
 
     val particles = ArrayList<Particle>()
@@ -589,9 +592,10 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Wor
         return if (p < 0.4f) sin(p / 0.4f * Math.PI.toFloat()) else 0f
     }
 
+
     fun palPreviewPos(): Pair<Float, Float> {
         val cx = safeL + (w * 0.42f - safeL) / 2f
-        val cy = h * 0.63f - palHop() * h * 0.1f
+        val cy = h * 0.63f - palHop() * h * 0.07f
         return cx to cy
     }
 
@@ -639,15 +643,18 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Wor
 
     fun pointerUp(id: Int, x: Float, y: Float) {
         if (id != fid) return
-        fid = -1
         if (aiming) {
+            // the lift-off point counts too: a quick flick may end without a last move event
+            pointerMove(id, x, y)
             aiming = false
+            fid = -1
             val len = sqrt(pullX * pullX + pullY * pullY)
             if (phase == Phase.AIM) {
                 if (len < CANCEL_PULL) { phase = Phase.ON_PAD; guideN = 0 } else launch()
             }
             return
         }
+        fid = -1
         val b = pressed ?: return
         pressed = null
         if (b.hit(x, y, 12f * dp) && buttonAt(x, y, 12f * dp) === b) tap(b)
@@ -718,6 +725,12 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) : Wor
                 if (li >= 0) {
                     val idx = mapRoom * Levels.PER_ROOM + li
                     if (levelOpen(idx)) startLevel(idx)
+                    else {
+                        // say why it's locked
+                        mapMsg = if (!roomOpen(mapRoom)) "Collect ★ ${Levels.ROOM_NEED[mapRoom]} to open this room"
+                        else "Flush level ${Levels.ALL[idx - 1].name} first!"
+                        mapMsgT = t
+                    }
                     return
                 }
                 val ti = tabBtns.indexOf(b)

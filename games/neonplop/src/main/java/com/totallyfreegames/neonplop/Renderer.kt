@@ -220,6 +220,7 @@ class Renderer(private val dp: Float) {
                 label(c, "★ ${Levels.ROOM_NEED[i]}", b.r.centerX() + 18f * dp, b.r.centerY() + 8f * dp, 22f * dp, PoopArt.YELLOW)
             }
         }
+        drawMapMsg(c, g)
         val roomOpen = g.roomOpen(g.mapRoom)
         glowText(c, Levels.ROOM_NAMES[g.mapRoom], g.w / 2f, g.h * 0.3f, 46f * dp, col)
         if (!roomOpen) {
@@ -246,6 +247,15 @@ class Renderer(private val dp: Float) {
                 lock(c, cx, cy + 6f * dp, 30f * dp, withAlpha(Color.WHITE, 120))
             }
         }
+    }
+
+    /** The "why is it locked" hint under the level buttons; fades out after 2 s. */
+    private fun drawMapMsg(c: Canvas, g: Game) {
+        val age = g.t - g.mapMsgT
+        if (age !in 0f..2f || g.mapMsg.isEmpty()) return
+        val a = if (age > 1.5f) (2f - age) / 0.5f else 1f
+        val fs = fitSize(g.mapMsg, 28f * dp, g.w * 0.8f)
+        glowText(c, g.mapMsg, g.w / 2f, g.levelBtns[0].r.bottom + 68f * dp, fs, withAlpha(PoopArt.PINK, (255 * a).toInt()))
     }
 
     // ================= play =================
@@ -537,7 +547,7 @@ class Renderer(private val dp: Float) {
         drawParticles(c, g, ui = true) // trail behind the preview poop
         val face = if (wig < 0.8f) PoopArt.FACE_GRIN else if (hop > 0.1f) PoopArt.FACE_AIM else PoopArt.FACE_HAPPY
         art.poop(c, px, py, r, g.pal, g.t, face, sin(g.t), 0.3f, 1f + w, 1f - w, tilt = w * 30f, spin = g.t * 18f)
-        glowText(c, "Poop Pal", px, g.backBtn.r.bottom + 70f * dp, 48f * dp, PoopArt.MAGENTA)
+        glowText(c, "Poop Pal", px, g.backBtn.r.bottom + 56f * dp, 44f * dp, PoopArt.MAGENTA)
 
         // tabs
         for (i in g.tabBtns.indices) {
@@ -594,8 +604,9 @@ class Renderer(private val dp: Float) {
             Pal.TRAIL -> {
                 art.poop(c, cx + r * 0.6f, cy - r * 0.2f, r * 0.75f, previewCfg, g.t, PoopArt.FACE_SCARED, 1f, -0.5f)
                 for (k in 0 until 4) {
-                    val tx = cx + r * (0.1f - k * 0.55f)
-                    val ty = cy + r * (0.1f + k * 0.3f)
+                    // the trail streams out behind (left of and below) the little poop
+                    val tx = cx - r * (0.45f + k * 0.5f)
+                    val ty = cy + r * (0.15f + k * 0.28f)
                     val s = r * 0.18f
                     when (i) {
                         Pal.T_STINK -> art.stink(c, tx, ty + r * 0.2f, r / 40f, 200, g.t + k)
