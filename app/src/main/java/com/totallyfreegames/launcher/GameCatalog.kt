@@ -1,6 +1,7 @@
 package com.totallyfreegames.launcher
 
 import com.totallyfreegames.core.GameInfo
+import com.totallyfreegames.glowmirrors.GlowMirrorsGame
 import com.totallyfreegames.neonlinks.NeonLinksGame
 import com.totallyfreegames.neonnoodle.NeonNoodleGame
 import com.totallyfreegames.neonplop.NeonPlopGame
@@ -20,5 +21,6 @@ object GameCatalog {
         NeonRacersGame,
         NeonLinksGame,
         NeonPlopGame,
+        GlowMirrorsGame,
     )
 }
