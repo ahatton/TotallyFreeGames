@@ -224,13 +224,15 @@ class BoardArt {
                 }
             }
         }
-        // sparks where a beam hits a mirror face-on
+        // sparks where a beam hits a mirror face-on: white, so they show on any beam colour
         for (k in 0 until tr.sparkCount) {
             val x = area.left + tr.sparks[k * 2] * half
             val y = area.top + tr.sparks[k * 2 + 1] * half
             val fl = 0.6f + 0.4f * sin(t * 25f + k)
-            stroke.color = withAlpha(Palette.YELLOW, (220 * fl).toInt())
-            stroke.strokeWidth = cs * 0.03f
+            fill.color = withAlpha(Color.WHITE, (200 * fl).toInt())
+            c.drawCircle(x, y, cs * 0.05f, fill)
+            stroke.color = withAlpha(Color.WHITE, (235 * fl).toInt())
+            stroke.strokeWidth = cs * 0.035f
             for (r in 0 until 6) {
                 val a = r * 1.047f + t * 3f
                 val l = cs * (0.1f + 0.08f * fl)
@@ -264,13 +266,13 @@ class BoardArt {
         stroke.color = withAlpha(base, 0x50); stroke.strokeWidth = cs * 0.16f
         c.drawLine(cx, cy - l, cx, cy + l, stroke)
         if (split) {
-            if (dashFor != cs) { dash = DashPathEffect(floatArrayOf(cs * 0.08f, cs * 0.07f), 0f); dashFor = cs }
+            if (dashFor != cs) { dash = DashPathEffect(floatArrayOf(cs * 0.11f, cs * 0.06f), 0f); dashFor = cs }
             stroke.pathEffect = dash
         }
-        stroke.color = withAlpha(base, if (split) 0xB0 else 0xF0); stroke.strokeWidth = cs * 0.07f
+        stroke.color = withAlpha(base, 0xF0); stroke.strokeWidth = cs * (if (split) 0.09f else 0.07f)
         c.drawLine(cx, cy - l, cx, cy + l, stroke)
         stroke.pathEffect = null
-        stroke.color = withAlpha(Color.WHITE, if (split) 0x90 else 0xE0); stroke.strokeWidth = cs * 0.025f
+        stroke.color = withAlpha(Color.WHITE, if (split) 0xB0 else 0xE0); stroke.strokeWidth = cs * 0.025f
         c.drawLine(cx - cs * 0.012f, cy - l * 0.9f, cx - cs * 0.012f, cy + l * 0.9f, stroke)
         if (!p.turnable) {
             // fixed: little bolts at the ends
@@ -309,7 +311,8 @@ class BoardArt {
         litAge: Float, poke: Float, look: Look, cell: Int,
     ) {
         val t = look.t
-        val col = if (p.colour == 0) Palette.PUZZLE[0] else Palette.PUZZLE[p.colour]
+        // white crystals glow in the beam colour (plain white on boards with puzzle colours)
+        val col = Palette.beam(p.colour, look.beam, t)
         var cx = cx0; var cy = cy0
         var sx = 1f; var sy = 1f
         if (lit && litAge >= 0f && litAge < 0.6f) {

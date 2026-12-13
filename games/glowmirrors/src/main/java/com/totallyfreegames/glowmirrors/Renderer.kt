@@ -291,9 +291,11 @@ class Renderer(private val dp: Float) {
             if (open) {
                 val y = b.r.top + b.r.height() * 0.4f
                 val x0 = b.r.left + 14f * dp; val x1 = b.r.right - 14f * dp
-                line.color = withAlpha(col, 0x50); line.strokeWidth = 12f * dp
+                line.color = withAlpha(col, 0x60); line.strokeWidth = 12f * dp
                 c.drawLine(x0, y, x1, y, line)
-                line.color = blend(col, Color.WHITE, 0.6f); line.strokeWidth = 3f * dp
+                line.color = col; line.strokeWidth = 5f * dp
+                c.drawLine(x0, y, x1, y, line)
+                line.color = blend(col, Color.WHITE, 0.6f); line.strokeWidth = 2f * dp
                 c.drawLine(x0, y, x1, y, line)
                 if (st.mode == 2) {
                     fill.color = Color.WHITE
@@ -367,7 +369,7 @@ class Renderer(private val dp: Float) {
             pokeAge[i] = g.t - g.pokeAt[i]
         }
         look.theme = Palette.THEMES[g.theme]
-        look.beam = Palette.BEAMS[g.beam]
+        look.beam = g.beamStyle()
         look.t = g.t
         look.litAge = litAge
         look.pokeAge = pokeAge

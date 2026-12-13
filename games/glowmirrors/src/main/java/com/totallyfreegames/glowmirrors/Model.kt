@@ -52,6 +52,13 @@ class Level(val pack: Int, val index: Int, val w: Int, val h: Int, val cells: Ar
         }
     }
 
+    /**
+     * True if any laser, crystal or filter has a colour. On such boards white beams are always
+     * drawn white, so a chosen beam colour can't be mistaken for a puzzle colour.
+     */
+    val colourful: Boolean = cells.any { it != null && it.colour != 0 &&
+        (it.kind == Kind.LASER || it.kind == Kind.CRYSTAL || it.kind == Kind.FILTER) }
+
     /** Every cell's starting position (mirrors and splitters; 0 elsewhere). */
     fun startRot() = IntArray(cells.size) { cells[it]?.start ?: 0 }
 

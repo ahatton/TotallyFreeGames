@@ -82,12 +82,15 @@ Chosen from mockups A (thin laser), B (chunky toy) and C (starry sparkle).
   - Lit: they fill with colour, open their eyes, smile and do a little bounce. They stay happy while lit.
   - Hit by the wrong colour: a puzzled face and a small wobble.
   - On solve, every crystal cheers together.
-- **Walls:** dark raised blocks. **Filters:** tinted glass panes. **Splitters:** see-through mirror lines with a dashed edge. **Portals:** slowly swirling rings, with each pair in a matching shade.
+- Where a beam stops against a mirror face-on, a white spark flickers, so it shows on any beam colour.
+- **Walls:** dark raised blocks with brick lines. **Filters:** tinted glass panes. **Splitters:** see-through mirror lines with a dashed edge. **Portals:** slowly swirling rings, with each pair in a matching shade.
 - Glow is pre-drawn to bitmaps where possible, with no blur every frame.
 
 ### Themes and beam colours (kid extra, unlocked with stars)
 
-- **Beam colour:** sets the colour of the default white laser. The options are White (default), then Pink, Green, Gold, Rainbow (the beam slowly cycles colours) and Sparkle, each unlocking at a set star count. Coloured lasers in packs 2–5 always keep their real colours, because the puzzles depend on them.
+- **Beam colour:** sets the colour of white lasers' beams, and white crystals glow to match. The options are White (default, a cool ice-white), then Pink, Green, Gold, Rainbow (the beam slowly cycles colours) and Sparkle, each unlocking at a set star count.
+  - It applies only on boards where every laser, crystal and filter is white. On boards with puzzle colours, white beams stay white. Otherwise a Green or Gold beam could look like a green or yellow puzzle beam, and a white crystal lit by it would look wrong.
+  - Coloured lasers always keep their real colours, because the puzzles depend on them.
 - **Board themes:** Neon (default), then Deep Space (stars in the background), Ocean and Candy, unlocked by stars. They change the background, grid and wall colours only. Puzzle colours (red, green, blue, yellow, purple) stay clearly different from each other in every theme.
 - Locked options show a lock and their star cost ("12 ★").
 

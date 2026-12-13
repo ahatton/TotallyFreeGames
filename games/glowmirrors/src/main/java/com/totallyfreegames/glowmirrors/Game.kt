@@ -191,6 +191,9 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) {
 
     fun par(): Int = solve?.par ?: 0
 
+    /** The beam style to draw: the chosen one, or plain white on boards that use puzzle colours. */
+    fun beamStyle(): BeamStyle = if (lv?.colourful == true) Palette.BEAMS[0] else Palette.BEAMS[beam]
+
     private fun openLevel(p: Int, l: Int) {
         pack = p; level = l
         val L = Levels.get(p, l)
@@ -354,13 +357,16 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) {
     fun update(dt: Float) {
         t += dt
         audio.setMusic(screen == Screen.PLAY)
-        // mirrors turn smoothly towards where they're going
-        val step = 45f / TURN_TIME * dt
+        // mirrors turn smoothly towards where they're going; several quick taps turn faster
+        var settled = true
         for (i in ang.indices) {
             val d = tgt[i] - ang[i]
-            if (d != 0f) ang[i] = if (abs(d) <= step) tgt[i] else ang[i] + step * Math.signum(d)
+            if (d == 0f) continue
+            val step = maxOf(45f, abs(d)) / TURN_TIME * dt
+            if (abs(d) <= step) ang[i] = tgt[i] else { ang[i] += step * Math.signum(d); settled = false }
         }
-        if (dirty && t >= retraceAt) { dirty = false; retrace() }
+        // the beams move once every mirror has finished turning
+        if (dirty && t >= retraceAt && settled) { dirty = false; retrace() }
         if (pending.isNotEmpty()) {
             val it = pending.iterator()
             while (it.hasNext()) {
@@ -396,7 +402,7 @@ class Game(private val prefs: SharedPreferences, private val audio: Audio) {
         val l = lv ?: return
         val cx = boardRect.left + boardRect.width() * (0.15f + rnd.nextFloat() * 0.7f)
         val cy = boardRect.top + boardRect.height() * (0.1f + rnd.nextFloat() * 0.6f)
-        val colours = l.crystals.map { Palette.beam(l.cells[it]!!.colour, Palette.BEAMS[beam], t) }
+        val colours = l.crystals.map { Palette.beam(l.cells[it]!!.colour, beamStyle(), t) }
         val col = colours[rnd.nextInt(colours.size)]
         val n = 36
         for (i in 0 until n) {

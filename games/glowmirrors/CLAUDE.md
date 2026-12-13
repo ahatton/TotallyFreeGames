@@ -34,7 +34,8 @@ A landscape light-beam puzzle: tap mirrors to turn them (45° per tap) so laser 
 
 ## Notes
 - Every crystal must be lit at once, so a wrong-coloured "decoy" crystal makes a level impossible. Each crystal needs a beam that can reach it in its own colour (or it must be white).
-- The beams re-trace `Game.TURN_TIME` after a tap, once the mirror has finished turning.
+- The beams re-trace once every mirror has finished turning (at least `Game.TURN_TIME` after a tap). Several quick taps spin a mirror faster so it catches up.
+- The chosen beam style applies only on boards without puzzle colours (`Level.colourful`, `Game.beamStyle()`). Elsewhere white beams stay plain white, so Green, Gold or Rainbow can't be mistaken for a puzzle colour.
 - Saved data goes in the `glowmirrors` SharedPreferences file:
   - `stars_<pack>` (15 digits, 0-3) and `open_<pack>` (levels open), with packs 0-4.
   - `current`: the unfinished board, as `"<pack>,<level>|<taps>|<turnable positions>|<undo cells>"`.
